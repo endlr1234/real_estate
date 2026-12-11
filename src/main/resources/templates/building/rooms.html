@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ko"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>건물 호실 관리</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f5f6fa;
+        }
+
+        .building-header {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .floor-label {
+            width: 65px;
+            min-width: 65px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .room-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 80px);
+            gap: 10px;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .room-block {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 40px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: white;
+            transition: 0.2s;
+        }
+
+        .room-block:hover {
+            transform: translateY(-4px);
+            filter: brightness(0.9);
+            color: white;
+        }
+
+        .room-none {
+             background-color: #d1d5db;
+             color: #374151;
+        }
+
+        .room-sale {
+            background-color: #16a34a;
+        }
+
+        .room-jeonse {
+            background-color: #2563eb;
+        }
+
+        .room-monthly_rent {
+            background-color: #d97706;
+        }
+
+        .floor-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 576px) {
+            .room-grid {
+                grid-template-columns: repeat(2, minmax(70px, 1fr));
+            }
+
+            .floor-label {
+                width: 45px;
+                min-width: 45px;
+                font-size: 13px;
+            }
+        }
+
+        /* Tooltip 배경 및 테두리 */
+        .room-custom-tooltip {
+            --bs-tooltip-bg: white;
+            --bs-tooltip-color: #333;
+            --bs-tooltip-opacity: 1;
+            --bs-tooltip-padding-x: 0;
+            --bs-tooltip-padding-y: 0;
+        }
+
+        /* Tooltip 내부 카드 */
+        .room-tooltip-card {
+            width: 220px;
+            padding: 14px;
+            background-color: white;
+            color: #333;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+        }
+
+        /* 제목 */
+        .tooltip-title {
+            font-weight: bold;
+            font-size: 15px;
+            padding-bottom: 10px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        /* 정보 행 */
+        .tooltip-info {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 13px;
+            padding: 5px 0;
+        }
+
+        .tooltip-info span {
+            color: #6b7280;
+        }
+
+        .tooltip-info strong {
+            color: #111827;
+        }
+
+        #roomDetailPanel {
+            width: 500px;
+        }
+
+        .building-tabs {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        white-space: nowrap;
+        padding: 10px 0;
+        }
+
+    .building-tab {
+        padding: 5px 10px;
+        border-radius: 8px;
+        background: #f1f3f5;
+        color: #495057;
+        text-decoration: none;
+        flex-shrink: 0;
+    }
+
+    .building-tab:hover {
+        background: #dee2e6;
+    }
+
+    .building-tab.active {
+        background: #0d6efd;
+        color: white;
+    }
+    </style>
+</head>
+
+<body>
+
+<div class="container py-4">
+
+    <!-- 건물 정보 -->
+    <div class="building-header shadow-sm mb-4">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-2">
+
+            <div>
+                <!-- 아파트 이름 + 버튼 -->
+                <div class="d-flex align-items-center gap-2 mb-2">
+
+                    <h3 class="fw-bold mb-0"
+                        th:text="${buildingRoom.building.name}">
+                        아파트 이름
+                    </h3>
+
+                    <!-- 추가등록 버튼 -->
+                    <a th:href="@{/building/create}"
+                       class="btn bg-light text-primary btn-sm border-0 px-3 py-2">
+                        등록
+                    </a>
+
+                </div>
+
+                <p class="text-secondary mb-0"
+                   th:text="${buildingRoom.building.address}">
+                    주소
+                </p>
+            </div>
+
+            <div class="building-tabs">
+                <a th:each="item : ${buildings}"
+                   th:href="@{/building/{id}/rooms(id=${item.id})}"
+                   th:text="${item.name+' '+item.unit}"
+                   class="building-tab"
+                   th:classappend="${item.id == building.id} ? ' active' : ''">
+                    <span>빌딩 목록</span>
+                </a>
+            </div>
+
+        </div>
+
+        <hr>
+
+        <div class="row text-center">
+
+            <div class="col-4">
+                <div class="text-secondary small">동</div>
+                <div class="fw-bold"
+                     th:text="${buildingRoom.building.unit}">101</div>
+            </div>
+
+            <div class="col-4">
+                <div class="text-secondary small">층수</div>
+                <div class="fw-bold"
+                     th:text="${buildingRoom.building.endFloor}">5</div>
+            </div>
+
+            <div class="col-4">
+                <div class="text-secondary small">층별 호실</div>
+                <div class="fw-bold"
+                     th:text="${buildingRoom.building.room}">4</div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- 호실 현황 -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body p-4">
+
+            <div class="d-flex justify-content-between
+                        align-items-center mb-4">
+
+                <h5 class="fw-bold mb-0">호실 현황</h5>
+
+                <span class="text-secondary small"
+                      th:text="'총 ' + ${#lists.size(buildingRoom.rooms)} + '개 호실'">
+                    총 20개 호실
+                </span>
+
+            </div>
+
+
+            <!-- 상태 안내 -->
+            <div class="d-flex flex-wrap gap-3 mb-4">
+
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge room-none"> </span>
+                    <small>없음</small>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge room-sale"> </span>
+                    <small>매매</small>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge room-jeonse"> </span>
+                    <small>전세</small>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge room-monthly_rent"> </span>
+                    <small>월세</small>
+                </div>
+
+            </div>
+
+            <!-- 층별 호실 -->
+            <div class="room-grid"
+                th:style = "'grid-template-columns: repeat(' + ${buildingRoom.building.room} + ', 70px);'">
+
+                <a th:each="room : ${buildingRoom.rooms}"
+                   href="#"
+                   th:data-room-id="${room.id}"
+                   th:data-number="${room.number}"
+                   th:data-lessor="${room.lessor}"
+                   th:data-tenant="${room.tenant}"
+                   th:data-status="${room.status}"
+                   class="room-block"
+                   data-bs-toggle="offcanvas"
+                   data-bs-target="#roomDetailPanel"
+                   th:classappend="${room.status.name() == 'NONE' ? ' room-none'
+                   : room.status.name() == 'SALE' ? ' room-sale'
+                   : room.status.name() == 'JEONSE' ? ' room-jeonse'
+                   :' room-monthly_rent'}">
+
+                    <strong th:text="${room.number}">501</strong>
+                </a>
+
+            </div>
+
+            <!-- 삭제 버튼 -->
+            <form th:action="@{/building/{id}/delete(id=${building.id})}"
+                  method="get"
+                  onsubmit="return confirm('선택한 건물을 삭제하시겠습니까?');">
+
+                <button type="submit"
+                        class="btn bg-light text-danger btn-sm border-0 px-3 py-2">
+                    삭제
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- 오른쪽 호실 상세정보 패널 -->
+<div class="offcanvas offcanvas-end"
+     tabindex="-1"
+     id="roomDetailPanel"
+     aria-labelledby="roomDetailTitle">
+
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title fw-bold" id="roomDetailTitle">
+            호실 상세정보
+        </h5>
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="offcanvas">
+        </button>
+    </div>
+
+    <div class="offcanvas-body">
+
+        <form id="roomDetailForm">
+
+            <input type="hidden" id="roomId">
+
+            <div class="mb-3">
+                <label class="form-label">호실 번호</label>
+                <input type="text"
+                       class="form-control"
+                       id="roomNumber">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">소유자</label>
+                <input type="text"
+                       class="form-control"
+                       id="roomLessor">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">임차인</label>
+                <input type="text"
+                       class="form-control"
+                       id="roomTenant">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">계약 상태</label>
+                <select class="form-select" id="roomStatus">
+                    <option value="NONE">없음</option>
+                    <option value="SALE">매매</option>
+                    <option value="JEONSE">전세</option>
+                    <option value="MONTHLY_RENT">월세</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">메모</label>
+                <textarea class="form-control"
+                          id="roomText"
+                          rows="5"
+                          placeholder="호실 관련 메모를 입력하세요.">
+                </textarea>
+            </div>
+
+            <button type="button" class="btn btn-primary w-100" onclick="updateRoom()">
+                저장
+            </button>
+
+        </form>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<script>
+    const roomDetailPanel = document.getElementById('roomDetailPanel');
+
+    roomDetailPanel.addEventListener('show.bs.offcanvas', async function (event) {
+
+        const roomId = event.relatedTarget.dataset.roomId;
+
+        try {
+            const response = await fetch(`/room/${roomId}/detail`);
+
+            if (!response.ok) {
+                throw new Error('호실 정보를 불러오지 못했습니다.');
+            }
+
+            const room = await response.json();
+
+            document.getElementById('roomId').value = room.id;
+            document.getElementById('roomNumber').value = room.number ?? '';
+            document.getElementById('roomLessor').value = room.lessor ?? '';
+            document.getElementById('roomTenant').value = room.tenant ?? '';
+            document.getElementById('roomStatus').value = room.status;
+            document.getElementById('roomText').value = room.text;
+
+        } catch (error) {
+            alert(error.message);
+        }
+    });
+
+    async function updateRoom() {
+
+    const roomData = {
+        number: document.getElementById('roomNumber').value,
+        lessor: document.getElementById('roomLessor').value,
+        tenant: document.getElementById('roomTenant').value,
+        status: document.getElementById('roomStatus').value,
+        text: document.getElementById('roomText').value
+    };
+
+    const roomId = document.getElementById('roomId').value;
+
+    try {
+        const response = await fetch(`/room/${roomId}/update`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(roomData)
+        });
+
+        if (!response.ok) {
+            throw new Error('저장에 실패했습니다.');
+        }
+
+        alert('저장되었습니다.');
+
+        bootstrap.Offcanvas.getInstance(
+            document.getElementById('roomDetailPanel')
+        ).hide();
+
+        location.reload();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+    // Bootstrap Tooltip 초기화
+document.querySelectorAll('.room-block').forEach(element => {
+
+    // Enum 값을 한글로 변환
+    const statusNames = {
+        NONE: '없음',
+        SALE: '매매',
+        JEONSE: '전세',
+        MONTHLY_RENT: '월세'
+    };
+
+    new bootstrap.Tooltip(element, {
+        title: function () {
+            return `
+                <div class="room-tooltip-card">
+                    <div class="tooltip-title">
+                        ${element.dataset.number}호
+                    </div>
+
+                    <div class="tooltip-info">
+                        <span>소유자</span>
+                        <strong>${element.dataset.lessor || '-'}</strong>
+                    </div>
+
+                    <div class="tooltip-info">
+                        <span>임차인</span>
+                        <strong>${element.dataset.tenant || '-'}</strong>
+                    </div>
+
+                    <div class="tooltip-info">
+                        <span>상태</span>
+                        <strong>${statusNames[element.dataset.status] || '-'}</strong>
+                    </div>
+                </div>
+            `;
+        },
+        html: true,
+        placement: 'top',
+        customClass: 'room-custom-tooltip'
+    });
+
+});
+</script>
+
+</body>
+</html>

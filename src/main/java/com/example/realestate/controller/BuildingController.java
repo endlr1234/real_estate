@@ -1,0 +1,112 @@
+package com.example.realestate.controller;
+
+import com.example.realestate.dto.BuildingDto;
+import com.example.realestate.dto.BuildingRoomDto;
+import com.example.realestate.dto.RoomDto;
+import com.example.realestate.entity.Building;
+import com.example.realestate.entity.Room;
+import com.example.realestate.service.BuildingService;
+import com.example.realestate.service.RoomService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.Comparator;
+import java.util.List;
+
+@Controller
+@RequiredArgsConstructor
+@RequestMapping("/building")
+public class BuildingController {
+
+    private final BuildingService buildingService;
+    private final RoomService roomService;
+
+    //건물 등록 폼 호출
+    @GetMapping("/create")
+    public String buildingForm(Model model) {
+        model.addAttribute("buildingDto", new BuildingDto());
+        return "building/createBuilding";
+    }
+
+    //건물 등록
+    @PostMapping("/create")
+    public String createBuilding(@Valid @ModelAttribute("buildingDto") BuildingDto buildingDto, BindingResult bindingResult){
+
+        if (bindingResult.hasErrors()) {
+            return "building/createBuilding";
+        }
+
+        if(buildingDto.getStartFloor() > buildingDto.getEndFloor()){
+            bindingResult.rejectValue(
+                    "endFloor",
+                    "invalid",
+                    "끝층은 시작층보다 높아야 합니다."
+            );
+
+            return "building/createBuilding";
+        }
+
+        Building building = Building.builder()
+                .name(buildingDto.getName())
+                .unit(buildingDto.getUnit())
+                .startFloor(buildingDto.getStartFloor())
+                .endFloor(buildingDto.getEndFloor())
+                .room(buildingDto.getRoom())
+                .address(buildingDto.getAddress())
+                .build();
+
+        Long buildingId = buildingService.createBuilding(building);
+
+        return "redirect:/building/"+buildingId+"/rooms";
+    }
+
+    //전체 호실 호출
+    @GetMapping("/{buildingId}/rooms")
+    public String buildingRooms(@PathVariable("buildingId") Long buildingId, Model model) {
+        Building building = buildingService.findBuilding(buildingId);
+        List<Room> rooms = roomService.findAllRooms(building);
+
+        BuildingDto buildingDto = BuildingDto.from(building);
+        List<RoomDto> roomDtos = rooms.stream()
+                .map(RoomDto::from)
+                .sorted(
+                        Comparator.comparingInt(RoomDto::getBelongingFloor)
+                                .reversed()
+                                .thenComparingInt(
+                                        room -> Integer.parseInt(room.getNumber())
+                                )
+                )
+                .toList();
+
+        //빌딩목록부분
+        List<Building> findAllBuilding = buildingService.findAllBuildings();
+
+        model.addAttribute("buildingRoom", new BuildingRoomDto(buildingDto, roomDtos));
+        model.addAttribute("building", building);
+        model.addAttribute("buildings", findAllBuilding);
+
+        return "building/rooms";
+    }
+
+    //삭제 요청 폼
+    @GetMapping("/{buildingId}/delete")
+    public String deleteBuildingForm(@PathVariable("buildingId") Long buildingId, Model model) {
+        model.addAttribute("building", buildingService.findBuilding(buildingId));
+        return "building/deleteBuilding";
+    }
+
+    //삭제
+    @PostMapping("/{buildingId}/delete")
+    public ResponseEntity<String> deleteBuilding(@PathVariable("buildingId") Long buildingId) {
+        buildingService.deleteBuilding(buildingId);
+
+        return ResponseEntity.ok("건물 정보가 삭제되었습니다.");
+    }
+
+}

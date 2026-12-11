@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>건물 등록</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9">
+
+            <!-- 페이지 제목 -->
+            <div class="mb-4">
+                <h2 class="fw-bold">건물 등록</h2>
+                <p class="text-muted">
+                    건물의 기본 정보와 호실 구성을 입력해주세요.
+                </p>
+            </div>
+
+            <!-- 등록 폼 -->
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+
+                    <form th:action="@{/building/create}" th:object="${buildingDto}" method="post">
+
+                        <!-- 건물명 -->
+                        <div class="mb-3">
+                            <label for="name" class="form-label fw-semibold">
+                                건물명
+                            </label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   th:field="*{name}"
+                                   id="name"
+                                   placeholder="예: 행복아파트">
+
+                            <div class="text-danger small"
+                                 th:if="${#fields.hasErrors('name')}"
+                                 th:errors="*{name}">
+                            </div>
+                        </div>
+
+                        <!-- 동 -->
+                        <div class="mb-3">
+                            <label for="unit" class="form-label fw-semibold">
+                                동
+                            </label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   th:field="*{unit}"
+                                   id="unit"
+                                   placeholder="예: 101동">
+
+                            <div class="text-danger small"
+                                 th:if="${#fields.hasErrors('unit')}"
+                                 th:errors="*{unit}">
+                            </div>
+                        </div>
+
+                        <!-- 시작 층수 -->
+                        <div class="mb-3">
+                            <label for="startFloor" class="form-label fw-semibold">
+                                시작 층수
+                            </label>
+
+                            <div class="input-group">
+                                <input type="number"
+                                       class="form-control"
+                                       th:field="*{startFloor}"
+                                       id="startFloor"
+                                       min="1"
+                                       placeholder="예: 15">
+
+                                <span class="input-group-text">시작층</span>
+                            </div>
+
+                            <div class="text-danger small"
+                                 th:if="${#fields.hasErrors('startFloor')}"
+                                 th:errors="*{startFloor}">
+                            </div>
+                        </div>
+
+                        <!-- 끝 층수 -->
+                        <div class="mb-3">
+                            <label for="endFloor" class="form-label fw-semibold">
+                                끝 층수
+                            </label>
+
+                            <div class="input-group">
+                                <input type="number"
+                                       class="form-control"
+                                       th:field="*{endFloor}"
+                                       id="endFloor"
+                                       min="1"
+                                       placeholder="예: 15">
+
+                                <span class="input-group-text">끝 층</span>
+                            </div>
+
+                            <div class="text-danger small"
+                                 th:if="${#fields.hasErrors('endFloor')}"
+                                 th:errors="*{endFloor}">
+                            </div>
+                        </div>
+
+                        <!-- 호실 수 -->
+                        <div class="mb-3">
+                            <label for="room" class="form-label fw-semibold">
+                                층별 호실 수
+                            </label>
+
+                            <div class="input-group">
+                                <input type="number"
+                                       class="form-control"
+                                       th:field="*{room}"
+                                       id="room"
+                                       min="1"
+                                       placeholder="예: 4">
+
+                                <span class="input-group-text">개</span>
+                            </div>
+
+                            <div class="form-text">
+                                각 층에 생성할 호실 수를 입력해주세요.
+                            </div>
+
+                            <div class="text-danger small"
+                                 th:if="${#fields.hasErrors('room')}"
+                                 th:errors="*{room}">
+                            </div>
+                        </div>
+
+                        <!-- 주소 -->
+                        <div class="mb-4">
+                            <label for="address" class="form-label fw-semibold">
+                                주소
+                            </label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   th:field="*{address}"
+                                   id="address"
+                                   placeholder="건물 주소를 입력해주세요.">
+
+                            <div class="text-danger small"
+                                 th:if="${#fields.hasErrors('address')}"
+                                 th:errors="*{address}">
+                            </div>
+                        </div>
+
+                        <!-- 버튼 -->
+                        <div class="d-flex justify-content-end gap-2">
+
+                            <a th:href="@{/buildings}"
+                               class="btn btn-outline-secondary">
+                                취소
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-primary px-4">
+                                건물 등록
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
