@@ -109,4 +109,39 @@ class PersonServiceTest {
         assertThat(findPerson.getIdNumber()).isNull();
         assertThat(findPerson.getMemo()).isNull();
     }
+
+    @Test
+    void 검색(){
+        //given
+        Person person = Person.builder()
+                .name("고객1")
+                .phone("010-1234-1234")
+                .idNumber("123456-1234567")
+                .build();
+
+        Person person2 = Person.builder()
+                .name("고객2")
+                .phone("010-1234-1234")
+                .idNumber("123456-1234567")
+                .build();
+
+        Person person3 = Person.builder()
+                .name("고객3")
+                .phone("010-1234-1234")
+                .idNumber("123456-1234567")
+                .build();
+
+        //when
+        personService.createPerson(person);
+        personService.createPerson(person2);
+        personService.createPerson(person3);
+
+        //then
+        assertThat(personService.findAllByNameContaining("고").size()).isEqualTo(3);
+        assertThat(personService.findAllByNameContaining("고객1").size()).isEqualTo(1);
+        assertThat(personService.findAllByNameContaining("고객4").size()).isEqualTo(0);
+        assertThat(personService.findAllByNameContaining("").size()).isEqualTo(3);
+    }
+
+
 }
