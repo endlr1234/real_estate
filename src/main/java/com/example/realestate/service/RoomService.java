@@ -2,7 +2,9 @@ package com.example.realestate.service;
 
 import com.example.realestate.dto.RoomDto;
 import com.example.realestate.entity.Building;
+import com.example.realestate.entity.Person;
 import com.example.realestate.entity.Room;
+import com.example.realestate.repository.PersonRepository;
 import com.example.realestate.repository.RoomRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -15,6 +17,7 @@ import java.util.List;
 public class RoomService {
 
     private final RoomRepository roomRepository;
+    private final PersonRepository personRepository;
 
     //빌딩의 층수와 호실정보로 룸생성
     public void createRoom(Building building) {
@@ -30,9 +33,12 @@ public class RoomService {
     @Transactional
     public void updateRoom(Long id, RoomDto roomDto){
         Room findRoom = roomRepository.findById(id).orElseThrow();
+        Person lessor = personRepository.findById(roomDto.getLessorId()).orElseThrow();
+        Person tenant = personRepository.findById(roomDto.getTenantId()).orElseThrow();
+
         findRoom.update(
-                roomDto.getLessor(),
-                roomDto.getTenant(),
+                lessor,
+                tenant,
                 roomDto.getStatus(),
                 roomDto.getText()
         );

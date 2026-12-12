@@ -1,7 +1,6 @@
 package com.example.realestate.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -17,8 +16,6 @@ public class Room {
     private Long id;
 
     private String number; //호실번호
-    private String lessor; //집주인 이름
-    private String tenant; //세입자 이름
     private int belongingFloor; //소속 층수
 
     @Column(columnDefinition = "TEXT")
@@ -31,8 +28,16 @@ public class Room {
     @JoinColumn(name = "BUILDING_ID")
     private Building building; //건물
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "LESSOR_ID")
+    private Person lessor; //집주인
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "TENANT_ID")
+    private Person tenant; //세입자
+
     @Builder
-    public Room(String number, String lessor, String tenant, Building building) {
+    public Room(String number, Person lessor, Person tenant, Building building) {
         this.number = number;
         this.lessor = lessor;
         this.tenant = tenant;
@@ -45,7 +50,7 @@ public class Room {
         this.building = building;
     }
 
-    public void update(String lessor, String tenant, RoomStatus status, String text){
+    public void update(Person lessor, Person tenant, RoomStatus status, String text){
         this.lessor = lessor;
         this.tenant = tenant;
         this.status = status;

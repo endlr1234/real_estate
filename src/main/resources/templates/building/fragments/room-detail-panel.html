@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>호실 상세정보 패널</title>
+</head>
+
+<body>
+<div aria-labelledby="roomDetailTitle" class="offcanvas offcanvas-end" id="roomDetailPanel" tabindex="-1" th:fragment="roomDetailPanel">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title fw-bold" id="roomDetailTitle">
+            호실 상세정보
+        </h5>
+        <button class="btn-close" data-bs-dismiss="offcanvas" type="button">
+
+        </button>
+    </div>
+
+    <div class="offcanvas-body">
+        <form id="roomDetailForm">
+            <input id="roomId" type="hidden"/>
+            <div class="mb-3">
+                <label class="form-label">호실 번호</label>
+                <input class="form-control" id="roomNumber" type="text"/>
+            </div>
+
+            <!-- 소유자 -->
+            <div class="mb-3">
+                <label class="form-label">소유자</label>
+                <div class="input-group">
+                    <input class="form-control" id="roomLessorName" placeholder="고객을 선택하세요" readonly="" type="text"/>
+                    <button class="btn btn-outline-primary" onclick="openPersonSearch('lessor')" type="button">
+                        고객 선택
+                    </button>
+                </div>
+                <input class="form-control mt-2" id="roomLessorPhone" placeholder="전화번호" readonly="" type="text"/>
+                <input id="lessorId" type="hidden"/>
+            </div>
+
+            <!-- 임차인 -->
+            <div class="mb-3">
+                <label class="form-label">임차인</label>
+                <div class="input-group">
+                    <input class="form-control" id="roomTenantName" placeholder="고객을 선택하세요" readonly="" type="text"/>
+                    <button class="btn btn-outline-primary" onclick="openPersonSearch('tenant')" type="button">
+                        고객 선택
+                    </button>
+                </div>
+                <input class="form-control mt-2" id="roomTenantPhone" placeholder="전화번호" readonly="" type="text"/>
+                <input id="tenantId" type="hidden"/>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">계약 상태</label>
+                <select class="form-select" id="roomStatus">
+                    <option value="NONE">없음</option>
+                    <option value="SALE">매매</option>
+                    <option value="JEONSE">전세</option>
+                    <option value="MONTHLY_RENT">월세</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">메모</label>
+                <textarea class="form-control" id="roomText" placeholder="호실 관련 메모를 입력하세요." rows="5">
+
+                </textarea>
+            </div>
+
+            <button class="btn btn-primary w-100" onclick="updateRoom()" type="button">
+                저장
+            </button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

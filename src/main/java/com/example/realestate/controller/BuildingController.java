@@ -14,7 +14,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Comparator;
 import java.util.List;
@@ -97,7 +96,8 @@ public class BuildingController {
     //삭제 요청 폼
     @GetMapping("/{buildingId}/delete")
     public String deleteBuildingForm(@PathVariable("buildingId") Long buildingId, Model model) {
-        model.addAttribute("building", buildingService.findBuilding(buildingId));
+        BuildingDto buildingDto = BuildingDto.from(buildingService.findBuilding(buildingId));
+        model.addAttribute("building", buildingDto);
         return "building/deleteBuilding";
     }
 
