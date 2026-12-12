@@ -5,6 +5,7 @@ import com.example.realestate.entity.Person;
 import com.example.realestate.service.PersonService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -30,6 +31,19 @@ public class PersonController {
 
         model.addAttribute("personDtoList", personDtoList);
         return "person/personList";
+    }
+
+    //고객 명단 호출
+    @GetMapping("/personsJson")
+    @ResponseBody
+    public ResponseEntity<List<PersonDto>> personListJson() {
+        List<Person> persons = personService.findAll();
+
+        List<PersonDto> personDtoList = persons.stream()
+                .map(PersonDto::from)
+                .toList();
+
+        return ResponseEntity.ok(personDtoList);
     }
 
     //고객 등록폼
