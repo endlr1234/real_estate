@@ -240,6 +240,14 @@
         </div>
     </div>
 
+    <div class="building-header shadow-sm mb-4">
+        <!-- 고객관리 버튼 -->
+        <a th:href="@{/person}"
+           class="btn bg-light text-dark btn-sm border-0 px-3 py-2">
+            고객 관리
+        </a>
+        </div>
+
 
     <!-- 호실 현황 -->
     <div class="card shadow-sm border-0">
@@ -440,7 +448,7 @@
     const roomId = document.getElementById('roomId').value;
 
     try {
-        const response = await fetch(`/room/${roomId}/update`, {
+        const response = await fetch(`/room/${roomId}/edit`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'

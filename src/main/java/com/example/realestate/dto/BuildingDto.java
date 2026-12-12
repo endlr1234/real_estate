@@ -13,6 +13,9 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 public class BuildingDto {
+
+    private Long id;
+
     @NotBlank
     private String name;
 
@@ -36,6 +39,7 @@ public class BuildingDto {
 
     public static BuildingDto from(Building building) {
         return new BuildingDto(
+                building.getId(),
                 building.getName(),
                 building.getUnit(),
                 building.getStartFloor(),

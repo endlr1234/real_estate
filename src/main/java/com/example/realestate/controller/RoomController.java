@@ -26,7 +26,7 @@ public class RoomController {
     }
 
     //사이드패널에서 상세정보 수정
-    @PostMapping("/{id}/update")
+    @PostMapping("/{id}/edit")
     public ResponseEntity<Void> updateRoom(
             @PathVariable Long id,
             @RequestBody RoomDto roomDto) {
