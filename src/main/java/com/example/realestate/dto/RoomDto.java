@@ -2,6 +2,7 @@ package com.example.realestate.dto;
 
 import com.example.realestate.entity.Room;
 import com.example.realestate.entity.RoomStatus;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

@@ -19,7 +19,7 @@ public class BuildingDto {
     @NotBlank
     private String name;
 
-    @NotNull
+    @NotBlank
     private String unit;
 
     @NotNull
