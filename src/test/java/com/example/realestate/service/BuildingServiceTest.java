@@ -1,5 +1,6 @@
 package com.example.realestate.service;
 
+import com.example.realestate.dto.BuildingDto;
 import com.example.realestate.entity.Building;
 import com.example.realestate.entity.Room;
 import com.example.realestate.repository.BuildingRepository;
@@ -43,8 +44,10 @@ class BuildingServiceTest {
                 .address("busan")
                 .build();
 
+        BuildingDto buildingDto = BuildingDto.from(building);
+
         //when
-        Long findId = buildingService.createBuilding(building);
+        Long findId = buildingService.createBuilding(buildingDto);
 
         em.flush();
         em.clear();
@@ -68,7 +71,9 @@ class BuildingServiceTest {
                 .name("apt")
                 .address("busan")
                 .build();
-        Long buildingId = buildingService.createBuilding(building);
+
+        BuildingDto buildingDto = BuildingDto.from(building);
+        Long buildingId = buildingService.createBuilding(buildingDto);
 
         em.flush();
         em.clear();

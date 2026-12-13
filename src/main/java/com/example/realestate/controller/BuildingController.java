@@ -51,16 +51,7 @@ public class BuildingController {
             return "building/createBuilding";
         }
 
-        Building building = Building.builder()
-                .name(buildingDto.getName())
-                .unit(buildingDto.getUnit())
-                .startFloor(buildingDto.getStartFloor())
-                .endFloor(buildingDto.getEndFloor())
-                .room(buildingDto.getRoom())
-                .address(buildingDto.getAddress())
-                .build();
-
-        Long buildingId = buildingService.createBuilding(building);
+        Long buildingId = buildingService.createBuilding(buildingDto);
 
         return "redirect:/building/"+buildingId+"/rooms";
     }
@@ -91,6 +82,27 @@ public class BuildingController {
         model.addAttribute("buildings", findAllBuilding);
 
         return "building/rooms";
+    }
+
+    //빌딩 정보 수정 폼 호출
+    @GetMapping("/{buildingId}/edit")
+    public String editBuilding(@PathVariable("buildingId") Long buildingId, Model model) {
+        BuildingDto buildingDto = BuildingDto.from(buildingService.findBuilding(buildingId));
+        model.addAttribute("buildingDto", buildingDto);
+
+        return "building/editBuilding";
+    }
+
+    //빌딩 정보 수정(이름, 동, 주소)
+    @PostMapping("/{buildingId}/edit")
+    public String editBuilding(@PathVariable("buildingId") Long id, @Valid @ModelAttribute BuildingDto buildingDto, BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) {
+            return "building/editBuilding";
+        }
+
+        buildingService.updateBuilding(id,buildingDto);
+
+        return "redirect:/building/"+ id +"/rooms";
     }
 
     //삭제 요청 폼
