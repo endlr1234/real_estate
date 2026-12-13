@@ -3,6 +3,8 @@
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
 
     <title>건물 호실 관리</title>
 <!-- Bootstrap CSS -->
@@ -31,6 +33,13 @@
                     <a class="btn bg-light text-primary btn-sm border-0 px-3 py-2" th:href="@{/building/{id}/edit(id=${buildingRoom.building.id})}">
                         수정
                     </a>
+
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit"
+                                class="btn btn-outline-danger">
+                            로그아웃
+                        </button>
+                    </form>
                 </div>
                 <p class="text-secondary mb-0" th:text="${buildingRoom.building.address}">
                     주소

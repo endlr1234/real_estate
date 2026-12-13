@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>건물 등록 안내</title>
+
+  <!-- Bootstrap 5.3 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<div class="container min-vh-100 d-flex justify-content-center align-items-center">
+
+  <div class="card border-0 shadow-sm text-center p-5"
+       style="max-width: 500px; width: 100%;">
+
+    <div class="mb-4">
+      <div class="rounded-circle bg-primary bg-opacity-10
+                        d-inline-flex justify-content-center align-items-center"
+           style="width: 80px; height: 80px;">
+        <span class="fs-1 text-primary">🏢</span>
+      </div>
+    </div>
+
+    <h3 class="fw-bold mb-3">등록된 건물이 없습니다.</h3>
+
+    <p class="text-muted mb-4">
+      아직 등록된 건물이 없습니다.<br>
+      건물을 생성하고 호실 관리를 시작해 보세요.
+    </p>
+
+    <a th:href="@{/building/create}"
+       class="btn btn-primary btn-lg w-100">
+      건물 생성하기
+    </a>
+
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>

@@ -32,20 +32,8 @@ public class PersonController {
                 .toList();
 
         model.addAttribute("personDtoList", personDtoList);
+
         return "person/personList";
-    }
-
-    //고객 명단 호출
-    @GetMapping("/personsJson")
-    @ResponseBody
-    public ResponseEntity<List<PersonDto>> personListJson() {
-        List<Person> persons = personService.findAll();
-
-        List<PersonDto> personDtoList = persons.stream()
-                .map(PersonDto::from)
-                .toList();
-
-        return ResponseEntity.ok(personDtoList);
     }
 
     //고객 등록폼
@@ -138,13 +126,23 @@ public class PersonController {
         return "person/personList";
     }
 
+    //모달용 고객 명단 호출(Json)
+    @GetMapping("/personsJson")
+    @ResponseBody
+    public ResponseEntity<List<PersonDto>> personListJson() {
+        List<Person> persons = personService.findAll();
+
+        List<PersonDto> personDtoList = persons.stream()
+                .map(PersonDto::from)
+                .toList();
+
+        return ResponseEntity.ok(personDtoList);
+    }
+
     // 모달 전용 고객 등록
     @PostMapping("/create-modal")
     @ResponseBody
-    public ResponseEntity<Map<String, Object>> createPersonModal(
-            @RequestParam String name,
-            @RequestParam(required = false) String phone,
-            @RequestParam(required = false) String idNumber, BindingResult bindingResult) {
+    public ResponseEntity<Map<String, Object>> createPersonModal(@Valid @ModelAttribute("personDto") PersonDto personDto, BindingResult bindingResult) {
 
         // 입력값 검증 실패
         if (bindingResult.hasErrors()) {
@@ -159,9 +157,9 @@ public class PersonController {
         }
 
             Person person = Person.builder()
-                    .name(name)
-                    .phone(phone)
-                    .idNumber(idNumber)
+                    .name(personDto.getName())
+                    .phone(personDto.getPhone())
+                    .idNumber(personDto.getIdNumber())
                     .build();
 
             personService.createPerson(person);

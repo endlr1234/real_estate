@@ -1,12 +1,16 @@
 package com.example.realestate.service;
 
 import com.example.realestate.dto.BuildingDto;
+import com.example.realestate.dto.MemberDto;
 import com.example.realestate.entity.Building;
+import com.example.realestate.entity.Member;
+import com.example.realestate.entity.MemberRole;
 import com.example.realestate.entity.Room;
 import com.example.realestate.repository.BuildingRepository;
 import com.example.realestate.repository.RoomRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -29,12 +33,32 @@ class BuildingServiceTest {
     @Autowired
     private BuildingRepository buildingRepository;
 
+    @Autowired
+    private MemberService memberService;
+
     @PersistenceContext
     private EntityManager em;
+
+    @BeforeEach
+    void setUp() {
+        Member member = Member.builder()
+                .loginId("spring")
+                .password("spring")
+                .name("조두익")
+                .memberRole(MemberRole.USER)
+                .email("endlr@naver.com")
+                .build();
+
+        MemberDto memberDto = MemberDto.from(member);
+
+        memberService.createMember(memberDto);
+    }
 
     @Test
     void createBuildingTest(){
         //given
+        Member findMember = memberService.findByLoginId("spring");
+
         Building building = Building.builder()
                 .unit("101")
                 .startFloor(1)
@@ -47,7 +71,7 @@ class BuildingServiceTest {
         BuildingDto buildingDto = BuildingDto.from(building);
 
         //when
-        Long findId = buildingService.createBuilding(buildingDto);
+        Long findId = buildingService.createBuilding(buildingDto, findMember);
 
         em.flush();
         em.clear();
@@ -56,13 +80,15 @@ class BuildingServiceTest {
         Building findBuilding = buildingRepository.findById(findId).orElse(null);
         assertThat(findId).isEqualTo(findBuilding.getId());
         List<Room> findAllRooms = roomRepository.findAllByBuilding(findBuilding);
-        int holeFloor = findBuilding.getEndFloor() - findBuilding.getStartFloor();
+        int holeFloor = findBuilding.getEndFloor() - findBuilding.getStartFloor()+1;
         assertThat(findAllRooms.size()).isEqualTo(holeFloor* findBuilding.getRoom());
     }
 
     @Test
     void deleteBuildingTest(){
         //given
+        Member findMember = memberService.findByLoginId("spring");
+
         Building building = Building.builder()
                 .unit("101")
                 .startFloor(1)
@@ -73,7 +99,7 @@ class BuildingServiceTest {
                 .build();
 
         BuildingDto buildingDto = BuildingDto.from(building);
-        Long buildingId = buildingService.createBuilding(buildingDto);
+        Long buildingId = buildingService.createBuilding(buildingDto, findMember);
 
         em.flush();
         em.clear();

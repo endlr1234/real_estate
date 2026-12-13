@@ -1,16 +1,24 @@
 package com.example.realestate.repository;
 
 import com.example.realestate.entity.Building;
+import com.example.realestate.entity.Member;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface BuildingRepository extends JpaRepository<Building, Long> {
     public Building save(Building building);
 
-    public Building findById(long id);
+    public Optional<Building> findById(Long buildingId);
 
-    public List<Building> findAll();
+    public Optional<Building> findByIdAndMemberId(Long buildingId, Long memberId);
 
-    public void deleteById(long id);
+    public List<Building> findAllByMember(Member member);
+
+    public void deleteById(Long id);
+
+    boolean existsByMember(Member member);
+
+    Optional<Building> findFirstByMemberOrderByIdAsc(Member member);
 }

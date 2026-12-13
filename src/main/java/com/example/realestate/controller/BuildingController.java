@@ -1,15 +1,19 @@
 package com.example.realestate.controller;
-
 import com.example.realestate.dto.BuildingDto;
 import com.example.realestate.dto.BuildingRoomDto;
 import com.example.realestate.dto.RoomDto;
 import com.example.realestate.entity.Building;
+import com.example.realestate.entity.Member;
 import com.example.realestate.entity.Room;
 import com.example.realestate.service.BuildingService;
+import com.example.realestate.service.MemberService;
 import com.example.realestate.service.RoomService;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -24,6 +28,7 @@ import java.util.List;
 public class BuildingController {
 
     private final BuildingService buildingService;
+    private final MemberService memberService;
     private final RoomService roomService;
 
     //건물 등록 폼 호출
@@ -35,7 +40,9 @@ public class BuildingController {
 
     //건물 등록
     @PostMapping("/create")
-    public String createBuilding(@Valid @ModelAttribute("buildingDto") BuildingDto buildingDto, BindingResult bindingResult){
+    public String createBuilding(@Valid @ModelAttribute("buildingDto") BuildingDto buildingDto,
+                                 BindingResult bindingResult,
+                                 @AuthenticationPrincipal UserDetails userDetails){
 
         if (bindingResult.hasErrors()) {
             return "building/createBuilding";
@@ -51,15 +58,22 @@ public class BuildingController {
             return "building/createBuilding";
         }
 
-        Long buildingId = buildingService.createBuilding(buildingDto);
+        Member member = memberService.findByLoginId(userDetails.getUsername());
+
+        Long buildingId = buildingService.createBuilding(buildingDto, member);
 
         return "redirect:/building/"+buildingId+"/rooms";
     }
 
     //전체 호실 호출
     @GetMapping("/{buildingId}/rooms")
-    public String buildingRooms(@PathVariable("buildingId") Long buildingId, Model model) {
-        Building building = buildingService.findBuilding(buildingId);
+    public String buildingRooms(@PathVariable("buildingId") Long buildingId,
+                                Model model,
+                                @AuthenticationPrincipal UserDetails userDetails,
+                                HttpSession httpSession) {
+        Member member = memberService.findByLoginId(userDetails.getUsername());
+
+        Building building = buildingService.findBuildingByBuildingIdAndMemberId(buildingId, member.getId());
         List<Room> rooms = roomService.findAllRooms(building);
 
         BuildingDto buildingDto = BuildingDto.from(building);
@@ -75,11 +89,12 @@ public class BuildingController {
                 .toList();
 
         //빌딩목록부분
-        List<Building> findAllBuilding = buildingService.findAllBuildings();
+        List<Building> findAllBuilding = buildingService.findAllBuildingsByMember(member);
 
         model.addAttribute("buildingRoom", new BuildingRoomDto(buildingDto, roomDtos));
         model.addAttribute("building", building);
         model.addAttribute("buildings", findAllBuilding);
+        httpSession.setAttribute("buildingId", buildingId);
 
         return "building/rooms";
     }
@@ -119,6 +134,12 @@ public class BuildingController {
         buildingService.deleteBuilding(buildingId);
 
         return ResponseEntity.ok("건물 정보가 삭제되었습니다.");
+    }
+
+    //등록 건물이 없을경우 호출
+    @GetMapping("/no-building")
+    public String noBuilding() {
+        return "building/noBuilding";
     }
 
 }

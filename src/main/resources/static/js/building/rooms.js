@@ -1,3 +1,4 @@
+//사이드 패널 호실정보 불러오기
 const roomDetailPanel = document.getElementById('roomDetailPanel');
 
     roomDetailPanel.addEventListener('show.bs.offcanvas', async function (event) {
@@ -5,6 +6,7 @@ const roomDetailPanel = document.getElementById('roomDetailPanel');
         const roomId = event.relatedTarget.dataset.roomId;
 
         try {
+
             const response = await fetch(`/room/${roomId}/detail`);
 
             if (!response.ok) {
@@ -32,6 +34,7 @@ const roomDetailPanel = document.getElementById('roomDetailPanel');
         }
     });
 
+    //사이드패널 호실정보 업데이트
     async function updateRoom() {
 
     const roomData = {
@@ -45,10 +48,13 @@ const roomDetailPanel = document.getElementById('roomDetailPanel');
     const roomId = document.getElementById('roomId').value;
 
     try {
+        console.log('roomId:', roomId);
+                console.log('요청 URL:', `/room/${roomId}/edit`);
         const response = await fetch(`/room/${roomId}/edit`, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                 ...getCsrfHeaders()
             },
             body: JSON.stringify(roomData)
         });
@@ -211,12 +217,20 @@ document.getElementById('personCreateForm').addEventListener('submit', async fun
     try {
         const response = await fetch('/person/create-modal', {
             method: 'POST',
+            headers: {
+                ...getCsrfHeaders()
+            },
             body: formData
         });
 
         if (!response.ok) {
-            alert('고객 등록에 실패했습니다.');
-            return;
+            const errorData = await response.text();
+
+                console.log('HTTP 상태:', response.status);
+                console.log('서버 응답:', errorData);
+
+                alert('고객 등록에 실패했습니다.');
+                return;
         }
 
         alert('고객이 등록되었습니다.');
@@ -370,4 +384,15 @@ function renderPersonPagination(totalPages) {
 
         pagination.appendChild(button);
     }
+}
+
+//토큰 전달
+function getCsrfHeaders() {
+
+    const token = document.querySelector('meta[name="_csrf"]').content;
+    const header = document.querySelector('meta[name="_csrf_header"]').content;
+
+    return {
+        [header]: token
+    };
 }
