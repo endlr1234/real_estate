@@ -11,7 +11,9 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/person")
@@ -30,20 +32,8 @@ public class PersonController {
                 .toList();
 
         model.addAttribute("personDtoList", personDtoList);
+
         return "person/personList";
-    }
-
-    //고객 명단 호출
-    @GetMapping("/personsJson")
-    @ResponseBody
-    public ResponseEntity<List<PersonDto>> personListJson() {
-        List<Person> persons = personService.findAll();
-
-        List<PersonDto> personDtoList = persons.stream()
-                .map(PersonDto::from)
-                .toList();
-
-        return ResponseEntity.ok(personDtoList);
     }
 
     //고객 등록폼
@@ -98,9 +88,10 @@ public class PersonController {
         return "redirect:/person";
     }
 
-    //고객 정보 수정폼
+    //고객 정보 수정폼 호출
     @GetMapping("/{personId}/edit")
     public String editPersonForm(@PathVariable("personId") Long personId, Model model) {
+
         PersonDto personDto = PersonDto.from(personService.findById(personId));
         model.addAttribute("personDto", personDto);
         return "person/editPerson";
@@ -109,7 +100,13 @@ public class PersonController {
     //고개 정보 수정
     @PostMapping("/{personId}/edit")
     public String editPerson(@PathVariable("personId") Long personId,
-                             @ModelAttribute PersonDto personDto) {
+                             @ModelAttribute PersonDto personDto,
+                             BindingResult bindingResult) {
+
+        if(bindingResult.hasErrors()) {
+            return "person/editPerson";
+        }
+
         personService.update(personId, personDto);
         return "redirect:/person/" + personId + "/detail";
     }
@@ -127,6 +124,47 @@ public class PersonController {
         model.addAttribute("searchName", searchName);
 
         return "person/personList";
+    }
+
+    //모달용 고객 명단 호출(Json)
+    @GetMapping("/personsJson")
+    @ResponseBody
+    public ResponseEntity<List<PersonDto>> personListJson() {
+        List<Person> persons = personService.findAll();
+
+        List<PersonDto> personDtoList = persons.stream()
+                .map(PersonDto::from)
+                .toList();
+
+        return ResponseEntity.ok(personDtoList);
+    }
+
+    // 모달 전용 고객 등록
+    @PostMapping("/create-modal")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> createPersonModal(@Valid @ModelAttribute("personDto") PersonDto personDto, BindingResult bindingResult) {
+
+        // 입력값 검증 실패
+        if (bindingResult.hasErrors()) {
+
+            Map<String, Object> errors = new HashMap<>();
+
+            bindingResult.getFieldErrors().forEach(error ->
+                    errors.put(error.getField(), error.getDefaultMessage())
+            );
+
+            return ResponseEntity.badRequest().body(errors);
+        }
+
+            Person person = Person.builder()
+                    .name(personDto.getName())
+                    .phone(personDto.getPhone())
+                    .idNumber(personDto.getIdNumber())
+                    .build();
+
+            personService.createPerson(person);
+
+            return ResponseEntity.ok().build();
     }
 
 

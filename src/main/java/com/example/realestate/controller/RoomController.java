@@ -16,9 +16,9 @@ public class RoomController {
     private final RoomService roomService;
 
     //사이드패널에 들어갈 상세정보
-    @GetMapping("/{id}/detail")
+    @GetMapping("/{roomId}/detail")
     @ResponseBody
-    public RoomDto getRoomDetail(@PathVariable Long id) {
+    public RoomDto getRoomDetail(@PathVariable("roomId") Long id) {
 
         Room room = roomService.findById(id);
 
@@ -26,9 +26,9 @@ public class RoomController {
     }
 
     //사이드패널에서 상세정보 수정
-    @PostMapping("/{id}/edit")
+    @PostMapping("/{roomId}/edit")
     public ResponseEntity<Void> updateRoom(
-            @PathVariable Long id,
+            @PathVariable("roomId") Long id,
             @RequestBody RoomDto roomDto) {
 
         roomService.updateRoom(id, roomDto);

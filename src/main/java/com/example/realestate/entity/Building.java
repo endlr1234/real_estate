@@ -1,5 +1,6 @@
 package com.example.realestate.entity;
 
+import com.example.realestate.dto.BuildingDto;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
@@ -41,5 +42,11 @@ public class Building {
         this.room = room;
         this.address = address;
         this.member = member;
+    }
+
+    public void updateBuilding(String name, String unit,String address) {
+        this.name = name;
+        this.unit = unit;
+        this.address = address;
     }
 }
