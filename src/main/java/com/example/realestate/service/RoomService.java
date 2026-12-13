@@ -33,8 +33,13 @@ public class RoomService {
     @Transactional
     public void updateRoom(Long id, RoomDto roomDto){
         Room findRoom = roomRepository.findById(id).orElseThrow();
-        Person lessor = personRepository.findById(roomDto.getLessorId()).orElseThrow();
-        Person tenant = personRepository.findById(roomDto.getTenantId()).orElseThrow();
+        Person lessor = roomDto.getLessorId() != null
+                ? personRepository.findById(roomDto.getLessorId()).orElseThrow()
+                : null;
+
+        Person tenant = roomDto.getTenantId() != null
+                ? personRepository.findById(roomDto.getTenantId()).orElseThrow()
+                : null;
 
         findRoom.update(
                 lessor,

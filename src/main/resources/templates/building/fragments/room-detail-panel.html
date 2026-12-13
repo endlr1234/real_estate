@@ -29,11 +29,18 @@
                 <label class="form-label">소유자</label>
                 <div class="input-group">
                     <input class="form-control" id="roomLessorName" placeholder="고객을 선택하세요" readonly="" type="text"/>
-                    <button class="btn btn-outline-primary" onclick="openPersonSearch('lessor')" type="button">
+                    <button class="btn btn-outline-primary" style="width: 100px;" onclick="openPersonSearch('lessor')" type="button">
                         고객 선택
                     </button>
                 </div>
-                <input class="form-control mt-2" id="roomLessorPhone" placeholder="전화번호" readonly="" type="text"/>
+
+                <div class="input-group">
+                    <input class="form-control" id="roomLessorPhone" placeholder="전화번호" readonly="" type="text"/>
+                    <button class="btn btn-outline-primary" style="width: 100px;" onclick="clearPerson('lessor')" type="button">
+                        비우기
+                    </button>
+                </div>
+
                 <input id="lessorId" type="hidden"/>
             </div>
 
@@ -42,11 +49,18 @@
                 <label class="form-label">임차인</label>
                 <div class="input-group">
                     <input class="form-control" id="roomTenantName" placeholder="고객을 선택하세요" readonly="" type="text"/>
-                    <button class="btn btn-outline-primary" onclick="openPersonSearch('tenant')" type="button">
+                    <button class="btn btn-outline-primary" style="width: 100px;" onclick="openPersonSearch('tenant')" type="button">
                         고객 선택
                     </button>
                 </div>
-                <input class="form-control mt-2" id="roomTenantPhone" placeholder="전화번호" readonly="" type="text"/>
+
+                <div class="input-group">
+                    <input class="form-control" id="roomTenantPhone" placeholder="전화번호" readonly="" type="text"/>
+                    <button class="btn btn-outline-primary" style="width: 100px;" onclick="clearPerson('tenant')" type="button">
+                        비우기
+                    </button>
+                </div>
+
                 <input id="tenantId" type="hidden"/>
             </div>
 

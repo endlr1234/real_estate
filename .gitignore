@@ -38,3 +38,6 @@ out/
 
 ###Properties###
 application.properties
+
+###init file###
+init/

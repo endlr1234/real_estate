@@ -152,3 +152,22 @@ body {
         background: #0d6efd;
         color: white;
     }
+
+ /* 고객 목록 영역: 5개 항목 높이에 맞춤 */
+ .person-list-area {
+     height: 350px;
+     overflow-y: hidden;
+     overflow-x: hidden;
+ }
+
+ /* 고객 목록 항목 */
+ .person-item {
+     height: 62px;
+     box-sizing: border-box;
+     margin-bottom: 8px;
+ }
+
+ /* 마지막 항목은 아래 여백 제거 */
+ .person-item:last-child {
+     margin-bottom: 0;
+ }

@@ -128,6 +128,25 @@ public class PersonController {
 
         return "person/personList";
     }
+    
+    // 모달 전용 고객 등록
+    @PostMapping("/create-modal")
+    @ResponseBody
+    public ResponseEntity<Void> createPersonModal(
+            @RequestParam String name,
+            @RequestParam(required = false) String phone,
+            @RequestParam(required = false) String idNumber) {
+
+            Person person = Person.builder()
+                    .name(name)
+                    .phone(phone)
+                    .idNumber(idNumber)
+                    .build();
+
+            personService.createPerson(person);
+
+            return ResponseEntity.ok().build();
+    }
 
 
 }
