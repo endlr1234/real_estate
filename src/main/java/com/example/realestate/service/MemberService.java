@@ -5,11 +5,13 @@ import com.example.realestate.entity.Member;
 import com.example.realestate.entity.MemberRole;
 import com.example.realestate.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class MemberService {
 
     private final MemberRepository memberRepository;
@@ -28,6 +30,8 @@ public class MemberService {
                 .build();
 
         Member savedMember = memberRepository.save(member);
+
+        log.info("회원 생성 완료 memberId = {}, loginId = {}", savedMember.getId(),  savedMember.getLoginId());
 
         return savedMember.getId();
     }

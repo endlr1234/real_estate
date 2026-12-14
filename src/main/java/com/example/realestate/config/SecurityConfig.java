@@ -1,5 +1,6 @@
 package com.example.realestate.config;
 
+import com.example.realestate.security.CustomLogoutHandler;
 import com.example.realestate.security.LoginSuccessHandler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -12,6 +13,7 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     private final LoginSuccessHandler loginSuccessHandler;
+    private final CustomLogoutHandler customLogoutHandler;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -39,6 +41,7 @@ public class SecurityConfig {
                 .permitAll()
         ).logout(logout -> logout
                 .logoutUrl("/logout")
+                .addLogoutHandler(customLogoutHandler)
                 .logoutSuccessUrl("/member/login?logout")
                 .invalidateHttpSession(true)
                 .deleteCookies("JSESSIONID")

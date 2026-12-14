@@ -5,6 +5,7 @@ import com.example.realestate.entity.Building;
 import com.example.realestate.entity.Member;
 import com.example.realestate.repository.BuildingRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,6 +13,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class BuildingService {
 
     private final BuildingRepository buildingRepository;
@@ -32,6 +34,8 @@ public class BuildingService {
                 .build();
 
         buildingRepository.save(building);
+        log.info("건물 생성 buildingId = {}, buildingName = {}", building.getId(), building.getName());
+
         roomService.createRoom(building);
         return building.getId();
     }
@@ -40,6 +44,7 @@ public class BuildingService {
     @Transactional
     public void deleteBuilding(Long buildingId) {
         buildingRepository.deleteById(buildingId);
+        log.info("건물 삭제 완료 buildingId = {}", buildingId);
     }
 
     public Building findBuilding(Long buildingId) {
@@ -67,6 +72,7 @@ public class BuildingService {
                 buildingDto.getAddress()
                 );
 
+        log.info("건물 수정 완료 buildingId = {}", building.getId());
     }
 
     //생성된 건물이 있는지 확인
