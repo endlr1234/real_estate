@@ -11,7 +11,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -35,24 +39,38 @@ public class RoomService {
 
     //룸 정보 수정
     @Transactional
-    public void updateRoom(Long id, RoomDto roomDto){
+    public Map<String, Object> updateRoom(Long id, RoomDto roomDto){
         Room findRoom = roomRepository.findById(id).orElseThrow();
-        Person lessor = roomDto.getLessorId() != null
-                ? personRepository.findById(roomDto.getLessorId()).orElseThrow()
-                : null;
 
         Person tenant = roomDto.getTenantId() != null
                 ? personRepository.findById(roomDto.getTenantId()).orElseThrow()
                 : null;
 
+        if (!Objects.equals(findRoom.getText(), roomDto.getText()) && !roomDto.getText().equals("")) {
+            String getText = roomDto.getText();
+            getText = getText+" "+LocalDate.now().toString();
+            roomDto.setText(getText);
+        }
+
         findRoom.update(
-                lessor,
+                roomDto.getLessorName(),
+                roomDto.getLessorPhone(),
                 tenant,
                 roomDto.getStatus(),
                 roomDto.getText()
         );
 
         log.info("호실 정보 수정 완료 roomId = {}, roomNumber = {}", findRoom.getId(), findRoom.getNumber());
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("id", findRoom.getId());
+        result.put("number", findRoom.getNumber());
+        result.put("status", findRoom.getStatus());
+        result.put("lessorName", findRoom.getLessorName());
+        result.put("lessorPhone", findRoom.getLessorPhone());
+        result.put("tenantName", tenant != null ? tenant.getName() : "없음");
+
+        return result;
     }
 
     //빌딩에 포함된 룸 전체 불러오기

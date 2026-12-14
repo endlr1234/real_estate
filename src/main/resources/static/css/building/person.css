@@ -1,0 +1,15 @@
+.person-list-area {
+    height: 350px;
+    overflow-y: hidden;
+    overflow-x: hidden;
+}
+
+.person-item {
+    height: 62px;
+    box-sizing: border-box;
+    margin-bottom: 8px;
+}
+
+.person-item:last-child {
+    margin-bottom: 0;
+}

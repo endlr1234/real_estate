@@ -1,0 +1,41 @@
+.room-custom-tooltip {
+    --bs-tooltip-bg: white;
+    --bs-tooltip-color: #333;
+    --bs-tooltip-opacity: 1;
+    --bs-tooltip-padding-x: 0;
+    --bs-tooltip-padding-y: 0;
+}
+
+.room-tooltip-card {
+    width: 220px;
+    padding: 14px;
+    background-color: white;
+    color: #333;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+}
+
+.tooltip-title {
+    font-weight: bold;
+    font-size: 15px;
+    padding-bottom: 10px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.tooltip-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+    padding: 5px 0;
+}
+
+.tooltip-info span {
+    color: #6b7280;
+}
+
+.tooltip-info strong {
+    color: #111827;
+}

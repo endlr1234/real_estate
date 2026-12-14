@@ -171,3 +171,78 @@ body {
  .person-item:last-child {
      margin-bottom: 0;
  }
+
+ /* 라인별 호실 목록 */
+ .room-line-view {
+     display: flex;
+     flex-direction: column;
+     gap: 10px;
+ }
+
+ /* 호실 블록 + 오른쪽 정보 */
+ .room-line-row {
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     gap: 12px;
+     width: 100%;
+ }
+
+ /* 기존 호실 블록 크기 유지 */
+.room-line-row .room-block {
+    width: 70px;
+    min-width: 70px;
+    height: 70px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+ /* 오른쪽 정보 영역 */
+.room-line-info {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+
+    width: fit-content;
+    min-height: 65px;
+    padding: 8px 20px;
+
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    background: #fff;
+}
+
+ /* 각 정보 항목 */
+ .room-line-field {
+     display: flex;
+     flex-direction: column;
+     gap: 3px;
+     min-width: 90px;
+     max-width: 150px;
+ }
+
+ .room-line-field small {
+     color: #6c757d;
+     font-size: 11px;
+ }
+
+ .room-line-field .form-control,
+ .room-line-field .form-select {
+     font-size: 12px;
+     padding: 4px 7px;
+ }
+
+ .room-line-field .btn {
+     font-size: 12px;
+     padding: 4px 10px;
+ }
+
+ .room-line-field strong {
+     font-size: 14px;
+     overflow-wrap: anywhere;
+ }

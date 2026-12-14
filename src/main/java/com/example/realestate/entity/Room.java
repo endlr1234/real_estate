@@ -28,18 +28,18 @@ public class Room extends BaseEntity{
     @JoinColumn(name = "BUILDING_ID")
     private Building building; //건물
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "LESSOR_ID")
-    private Person lessor; //집주인
+    private String lessorName;//소유주 이름
+    private String lessorPhone;//소유주 휴대폰번호
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "TENANT_ID")
     private Person tenant; //세입자
 
     @Builder
-    public Room(String number, Person lessor, Person tenant, Building building) {
+    public Room(String number, String lessor,String lessorPhone, Person tenant, Building building) {
         this.number = number;
-        this.lessor = lessor;
+        this.lessorName = lessor;
+        this.lessorPhone = lessorPhone;
         this.tenant = tenant;
         this.building = building;
     }
@@ -50,8 +50,9 @@ public class Room extends BaseEntity{
         this.building = building;
     }
 
-    public void update(Person lessor, Person tenant, RoomStatus status, String text){
-        this.lessor = lessor;
+    public void update(String lessor,String lessorPhone, Person tenant, RoomStatus status, String text) {
+        this.lessorName = lessor;
+        this.lessorPhone = lessorPhone;
         this.tenant = tenant;
         this.status = status;
         this.text = text;

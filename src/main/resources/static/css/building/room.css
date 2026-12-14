@@ -1,0 +1,48 @@
+.room-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 80px);
+    gap: 10px;
+    flex: 1;
+    justify-content: center;
+}
+
+.room-block {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 40px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: white;
+    transition: 0.2s;
+}
+
+.room-block:hover {
+    transform: translateY(-4px);
+    filter: brightness(0.9);
+    color: white;
+}
+
+.room-none {
+    background-color: #d1d5db;
+    color: #374151;
+}
+
+.room-sale {
+    background-color: #16a34a;
+}
+
+.room-jeonse {
+    background-color: #2563eb;
+}
+
+.room-monthly_rent {
+    background-color: #d97706;
+}
+
+@media (max-width: 576px) {
+    .room-grid {
+        grid-template-columns: repeat(2, minmax(70px, 1fr));
+    }
+}
