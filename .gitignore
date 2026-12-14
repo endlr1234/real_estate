@@ -41,3 +41,7 @@ application.properties
 
 ###init file###
 init/
+
+###log files###
+logs/
+*.log

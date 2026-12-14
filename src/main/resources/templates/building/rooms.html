@@ -9,7 +9,13 @@
     <title>건물 호실 관리</title>
 <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"/>
-    <link rel="stylesheet" th:href="@{/css/building/rooms.css}"/></head>
+    <link rel="stylesheet" th:href="@{/css/building/building.css}">
+    <link rel="stylesheet" th:href="@{/css/building/room.css}">
+    <link rel="stylesheet" th:href="@{/css/building/room-tooltip.css}">
+    <link rel="stylesheet" th:href="@{/css/building/room-detail.css}">
+    <link rel="stylesheet" th:href="@{/css/building/room-line.css}">
+    <link rel="stylesheet" th:href="@{/css/building/person.css}">
+</head>
 
 <body>
 
@@ -113,7 +119,7 @@
                 </div>
             </div>
 
-            <!-- 층별 호실 -->
+            <!-- 층별 호실
             <div class="room-grid" th:style="'grid-template-columns: repeat(' + ${buildingRoom.building.room} + ', 70px);'">
                 <a class="room-block" data-bs-target="#roomDetailPanel" data-bs-toggle="offcanvas" href="#" th:classappend="${room.status.name() == 'NONE' ? ' room-none'
                     : room.status.name() == 'SALE' ? ' room-sale'
@@ -121,7 +127,51 @@
                     :' room-monthly_rent'}" th:data-lessor="${room.lessorName}" th:data-number="${room.number}" th:data-room-id="${room.id}" th:data-status="${room.status}" th:data-tenant="${room.tenantName}" th:each="room : ${buildingRoom.rooms}">
                     <strong th:text="${room.number}">501</strong>
                 </a>
+            </div> -->
+
+            <!-- 호실 라인 선택 버튼 -->
+            <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
+                <button type="button"
+                        class="btn btn-outline-primary btn-sm"
+                        id="showAllRooms">
+                    전체 호실
+                </button>
+
+                <button type="button"
+                        class="btn btn-outline-primary btn-sm room-line-btn"
+                        th:each="lineNo : ${#numbers.sequence(1, buildingRoom.building.room)}"
+                        th:data-line="${lineNo}"
+                        th:text="${lineNo + '호 라인'}">
+                </button>
             </div>
+
+            <!-- 기존 호실 배치 -->
+            <div class="room-grid"
+                 id="roomGrid"
+                 th:style="'grid-template-columns: repeat(' + ${buildingRoom.building.room} + ', 70px);'">
+
+                <a class="room-block"
+                   data-bs-target="#roomDetailPanel"
+                   data-bs-toggle="offcanvas"
+                   href="#"
+                   th:classappend="${room.status.name() == 'NONE' ? ' room-none'
+           : room.status.name() == 'SALE' ? ' room-sale'
+           : room.status.name() == 'JEONSE' ? ' room-jeonse'
+           :' room-monthly_rent'}"
+                   th:data-lessor="${room.lessorName}"
+                   th:data-lessor-phone="${room.lessorPhone}"
+                   th:data-number="${room.number}"
+                   th:data-room-id="${room.id}"
+                   th:data-status="${room.status}"
+                   th:data-tenant="${room.tenantName}"
+                   th:each="room : ${buildingRoom.rooms}">
+
+                    <strong th:text="${room.number}">501</strong>
+                </a>
+            </div>
+
+            <!-- 선택한 라인의 호실 정보 -->
+            <div id="roomLineView" class="room-line-view d-none"></div>
 
             <!-- 삭제 버튼 -->
             <form method="get" onsubmit="return confirm('선택한 건물을 삭제하시겠습니까?');" th:action="@{/building/{id}/delete(id=${building.id})}">
@@ -232,12 +282,14 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
-
 </script>
 
-<script th:src="@{/js/building/rooms.js}">
-
-</script>
+<script src="/js/building/room-token.js" defer></script>
+<script src="/js/building/room-line.js" defer></script>
+<script src="/js/building/room-detail.js" defer></script>
+<script src="/js/building/room-tooltip.js" defer></script>
+<script src="/js/building/person-search.js" defer></script>
+<script src="/js/building/person-create.js" defer></script>
 
 </body>
 </html>

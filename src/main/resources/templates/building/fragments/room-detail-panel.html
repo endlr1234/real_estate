@@ -21,27 +21,21 @@
             <input id="roomId" type="hidden"/>
             <div class="mb-3">
                 <label class="form-label">호실 번호</label>
-                <input class="form-control" id="roomNumber" type="text"/>
+                <input class="form-control" id="roomNumber" type="text" readonly />
             </div>
 
             <!-- 소유자 -->
             <div class="mb-3">
                 <label class="form-label">소유자</label>
-                <div class="input-group">
-                    <input class="form-control" id="roomLessorName" placeholder="고객을 선택하세요" readonly="" type="text"/>
-                    <button class="btn btn-outline-primary" style="width: 100px;" onclick="openPersonSearch('lessor')" type="button">
-                        고객 선택
-                    </button>
-                </div>
+                <input class="form-control"
+                       id="roomLessorName"
+                       placeholder="소유자 이름"
+                       type="text"/>
 
-                <div class="input-group">
-                    <input class="form-control" id="roomLessorPhone" placeholder="전화번호" readonly="" type="text"/>
-                    <button class="btn btn-outline-primary" style="width: 100px;" onclick="clearPerson('lessor')" type="button">
-                        비우기
-                    </button>
-                </div>
-
-                <input id="lessorId" type="hidden"/>
+                <input class="form-control"
+                       id="roomLessorPhone"
+                       placeholder="전화번호"
+                       type="text"/>
             </div>
 
             <!-- 임차인 -->
@@ -76,6 +70,9 @@
 
             <div class="mb-3">
                 <label class="form-label">메모</label>
+                <small class="text-muted" id="roomUpdatedAt">
+                    수정일 정보 없음
+                </small>
                 <textarea class="form-control" id="roomText" placeholder="호실 관련 메모를 입력하세요." rows="5">
 
                 </textarea>

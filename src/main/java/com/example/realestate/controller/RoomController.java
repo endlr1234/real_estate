@@ -8,6 +8,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/room")
@@ -27,13 +29,13 @@ public class RoomController {
 
     //사이드패널에서 상세정보 수정
     @PostMapping("/{roomId}/edit")
-    public ResponseEntity<Void> updateRoom(
+    public ResponseEntity<Map<String, Object>> updateRoom(
             @PathVariable("roomId") Long id,
             @RequestBody RoomDto roomDto) {
 
-        roomService.updateRoom(id, roomDto);
+        Map<String, Object> result = roomService.updateRoom(id, roomDto);
 
-        return  ResponseEntity.ok().build();
+        return  ResponseEntity.ok(result);
     }
 
 }

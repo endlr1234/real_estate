@@ -4,6 +4,7 @@ import com.example.realestate.dto.PersonDto;
 import com.example.realestate.entity.Person;
 import com.example.realestate.repository.PersonRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,14 +12,16 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class PersonService {
 
     private final PersonRepository personRepository;
 
-    //사람 정보 저장
+    //고객 정보 저장
     @Transactional
     public Long createPerson(Person person) {
         personRepository.save(person);
+        log.info("고객 정보 저장 완료 personId = {}, personName = {}", person.getId(), person.getName());
         return person.getId();
     }
 
@@ -41,6 +44,7 @@ public class PersonService {
     @Transactional
     public void delete(Long id) {
         personRepository.deleteById(id);
+        log.info("고객 삭제 완료 personId = {}", id);
     }
 
     //정보 수정
@@ -53,5 +57,7 @@ public class PersonService {
                 personDto.getIdNumber(),
                 personDto.getMemo()
         );
+
+        log.info("고객정보 수정 완료 PersonId = {}", id);
     }
 }

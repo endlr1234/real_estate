@@ -10,16 +10,16 @@ import lombok.NoArgsConstructor;
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Person {
+public class Person extends BaseEntity{
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "PERSON_ID")
     private Long id;
 
-    private String name;
-    private String phone;
-    private String idNumber;
-    private String memo;
+    private String name;//이름
+    private String phone;//휴대폰
+    private String idNumber;//주민번호
+    private String memo;//특이사항
 
     //수정 메서드
     public void update(String name, String phone, String idNumber, String memo) {

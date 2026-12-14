@@ -68,6 +68,11 @@
                            class="form-control"
                            placeholder="비밀번호를 다시 입력하세요"
                            required>
+
+                    <div class="text-danger"
+                         th:if="${#fields.hasErrors('passwordMatched')}"
+                         th:errors="*{passwordMatched}">
+                    </div>
                 </div>
 
                 <!-- 이름 -->
@@ -121,9 +126,25 @@
                 </div>
 
                 <!-- 회원가입 버튼 -->
-                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
-                    회원가입
-                </button>
+                <div class="mb-3">
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <a th:href="@{/login}"
+                               class="btn btn-outline-secondary w-100 py-2 fw-semibold">
+                                돌아가기
+                            </a>
+                        </div>
+
+                        <div class="col-6">
+                            <button type="submit"
+                                    class="btn btn-primary w-100 py-2 fw-semibold">
+                                회원가입
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+
 
                 <div class="text-center mt-3">
                     <span class="text-muted small">이미 계정이 있으신가요?</span>
