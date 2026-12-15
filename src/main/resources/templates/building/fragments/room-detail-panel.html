@@ -20,7 +20,19 @@
         <form id="roomDetailForm">
             <input id="roomId" type="hidden"/>
             <div class="mb-3">
-                <label class="form-label">호실 번호</label>
+                <label class="form-label">호실 번호
+                    <input class="form-check-input mt-0 field-advertisement"
+                           id="roomAdvertised"
+                           type="checkbox"
+                           style="position: relative; top: 3px; margin-left: 8px;">
+
+                    <label class="form-check-label mb-0"
+                           for="roomAdvertised"
+                           style="position: relative; margin-left: 3px;">
+                        광고
+                    </label>
+                </label>
+
                 <input class="form-control" id="roomNumber" type="text" readonly />
             </div>
 
@@ -76,6 +88,17 @@
                 <textarea class="form-control" id="roomText" placeholder="호실 관련 메모를 입력하세요." rows="5">
 
                 </textarea>
+            </div>
+
+            <!-- 파일 관리 버튼 -->
+            <div class="mb-3">
+                <button type="button"
+                        class="btn btn-outline-primary w-100"
+                        data-bs-toggle="modal"
+                        data-bs-target="#roomFileModal">
+                    <i class="bi bi-folder2-open me-2"></i>
+                    파일 관리
+                </button>
             </div>
 
             <button class="btn btn-primary w-100" onclick="updateRoom()" type="button">

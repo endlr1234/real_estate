@@ -63,7 +63,7 @@ lineButtons.forEach(button => {
 
             const roomNumber = room.dataset.number;
             const status = room.dataset.status || 'NONE';
-
+            const advertised = room.dataset.advertised === 'true';
             const lessorName = room.dataset.lessorName || '';
             const lessorPhone = room.dataset.lessorPhone || '';
             const text = room.dataset.text || '';
@@ -92,10 +92,9 @@ lineButtons.forEach(button => {
 
                 <div class="room-line-field field-advertisement">
                     <small>광고</small>
-                    <select class="form-select form-select-sm">
-                        <option value="NONE">없음</option>
-                        <option value="ADVERTISING">광고중</option>
-                    </select>
+                    <input type="checkbox"
+                           class="form-check-input"
+                           ${advertised ? 'checked' : ''}>
                 </div>
 
                 <div class="room-line-field field-owner">
@@ -158,6 +157,9 @@ roomLineView.addEventListener('click', async function (event) {
 
     if (!saveButton) return;
 
+    const isAdvertisementAutoSave = saveButton?.dataset.autoSave === 'true';
+    if (saveButton) saveButton.dataset.autoSave = 'false';
+
     const row = saveButton.closest('.room-line-row');
     const roomBlock = row.querySelector('.room-block');
     const roomId = roomBlock.dataset.roomId;
@@ -168,6 +170,7 @@ roomLineView.addEventListener('click', async function (event) {
         lessorPhone: row.querySelector('.field-phone input').value,
         tenantId: roomBlock.dataset.tenantId || null,
         status: row.querySelector('.field-status select').value,
+        advertised: row.querySelector('.field-advertisement input').checked,
         text: row.querySelector('.field-memo input').value
     };
 
@@ -185,10 +188,24 @@ roomLineView.addEventListener('click', async function (event) {
         if (originalRoom) {
 
             originalRoom.dataset.status = updatedRoom.status;
+            originalRoom.dataset.advertised = updatedRoom.advertised;
             originalRoom.dataset.number = updatedRoom.number;
             originalRoom.dataset.lessorName = updatedRoom.lessorName;
             originalRoom.dataset.lessorPhone = updatedRoom.lessorPhone;
             originalRoom.dataset.text = updatedRoom.text;
+
+            // 광고 표시 갱신
+            let indicator = originalRoom.querySelector('.advertisement-indicator');
+
+            if (updatedRoom.advertised) {
+                if (!indicator) {
+                    indicator = document.createElement('span');
+                    indicator.className = 'advertisement-indicator';
+                    originalRoom.appendChild(indicator);
+                }
+            } else {
+                indicator?.remove();
+            }
 
             // 호실 블록 상태 색상 갱신
             originalRoom.classList.remove(
@@ -208,11 +225,9 @@ roomLineView.addEventListener('click', async function (event) {
             originalRoom.classList.add(statusClass[updatedRoom.status]);
         }
 
-        alert('저장되었습니다.');
-
-        //console.log('저장할 호실 ID:', roomId);
-        //console.log('전달할 임차인 ID:', roomData.tenantId);
-        //console.log('전송 데이터:', roomData);
+        if (!isAdvertisementAutoSave) {
+            alert('저장되었습니다.');
+        }
 
         // 현재 라인 화면 갱신
         const lineButton = document.querySelector(
@@ -227,4 +242,18 @@ roomLineView.addEventListener('click', async function (event) {
     } finally {
         saveButton.disabled = false;
     }
+});
+
+// 광고 체크박스 변경 시 자동 저장
+roomLineView.addEventListener('change', function (event) {
+
+    if (!event.target.matches('.field-advertisement input[type="checkbox"]')) {
+        return;
+    }
+
+    const row = event.target.closest('.room-line-row');
+    const saveButton = row.querySelector('.field-save button');
+
+    saveButton.dataset.autoSave = 'true';
+    saveButton.click();
 });
