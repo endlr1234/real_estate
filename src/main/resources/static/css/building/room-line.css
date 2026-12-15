@@ -14,8 +14,8 @@
 
 .room-line-row .room-block {
     width: 70px;
-    min-width: 70px;
-    height: 70px;
+    min-width: 40px;
+    height: 40px;
     flex-shrink: 0;
 
     display: flex;
@@ -23,47 +23,73 @@
     justify-content: center;
 }
 
+/* 오른쪽 정보 박스 */
 .room-line-info {
-    display: flex;
-    flex: 0 1 auto;
+    display: grid;
+    grid-template-columns: 10fr 10fr 10fr 15fr 60fr 5fr;
+    flex: 1;
     align-items: center;
-    justify-content: center;
-    gap: 20px;
+    gap: 5px;
 
-    width: fit-content;
-    min-height: 65px;
-    padding: 8px 20px;
+    min-width: 0;
+    width: 100%;
+    min-height: 45px;
+    padding: 4px 10px;
 
     border: 1px solid #dee2e6;
     border-radius: 8px;
     background: #fff;
 }
 
+/* 개별 필드 */
 .room-line-field {
     display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 90px;
-    max-width: 150px;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    white-space: nowrap;
 }
 
+/* 필드 설명 */
 .room-line-field small {
+    flex-shrink: 0;
     color: #6c757d;
     font-size: 11px;
 }
 
+/* 입력창 및 셀렉트 */
 .room-line-field .form-control,
 .room-line-field .form-select {
+    flex: 1;
+    min-width: 0;
+    width: 0;
     font-size: 12px;
-    padding: 4px 7px;
+    padding: 4px 5px;
 }
 
+/* 버튼 */
 .room-line-field .btn {
-    font-size: 12px;
-    padding: 4px 10px;
+    width: 100%;
+    min-width: 0;
+    font-size: 11px;
+    padding: 4px 2px;
 }
 
+/* 일반 텍스트 */
 .room-line-field strong {
     font-size: 14px;
     overflow-wrap: anywhere;
+}
+/*저장 버튼*/
+.field-save .btn {
+    background-color: white;
+    color: #0d6efd;
+    border: 1px solid #0d6efd;
+    transition: 0.2s;
+}
+
+.field-save .btn:hover {
+    background-color: #0d6efd;
+    color: white;
 }

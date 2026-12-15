@@ -119,16 +119,6 @@
                 </div>
             </div>
 
-            <!-- 층별 호실
-            <div class="room-grid" th:style="'grid-template-columns: repeat(' + ${buildingRoom.building.room} + ', 70px);'">
-                <a class="room-block" data-bs-target="#roomDetailPanel" data-bs-toggle="offcanvas" href="#" th:classappend="${room.status.name() == 'NONE' ? ' room-none'
-                    : room.status.name() == 'SALE' ? ' room-sale'
-                    : room.status.name() == 'JEONSE' ? ' room-jeonse'
-                    :' room-monthly_rent'}" th:data-lessor="${room.lessorName}" th:data-number="${room.number}" th:data-room-id="${room.id}" th:data-status="${room.status}" th:data-tenant="${room.tenantName}" th:each="room : ${buildingRoom.rooms}">
-                    <strong th:text="${room.number}">501</strong>
-                </a>
-            </div> -->
-
             <!-- 호실 라인 선택 버튼 -->
             <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
                 <button type="button"
@@ -155,15 +145,17 @@
                    data-bs-toggle="offcanvas"
                    href="#"
                    th:classappend="${room.status.name() == 'NONE' ? ' room-none'
-           : room.status.name() == 'SALE' ? ' room-sale'
-           : room.status.name() == 'JEONSE' ? ' room-jeonse'
-           :' room-monthly_rent'}"
-                   th:data-lessor="${room.lessorName}"
+                    : room.status.name() == 'SALE' ? ' room-sale'
+                    : room.status.name() == 'JEONSE' ? ' room-jeonse'
+                    :' room-monthly_rent'}"
+                   th:data-lessor-name="${room.lessorName}"
                    th:data-lessor-phone="${room.lessorPhone}"
+                   th:data-text="${room.text}"
                    th:data-number="${room.number}"
                    th:data-room-id="${room.id}"
                    th:data-status="${room.status}"
                    th:data-tenant="${room.tenantName}"
+                   th:data-tenant-id="${room.tenantId}"
                    th:each="room : ${buildingRoom.rooms}">
 
                     <strong th:text="${room.number}">501</strong>
@@ -285,6 +277,7 @@
 </script>
 
 <script src="/js/building/room-token.js" defer></script>
+<script src="/js/building/room-api.js" defer></script>
 <script src="/js/building/room-line.js" defer></script>
 <script src="/js/building/room-detail.js" defer></script>
 <script src="/js/building/room-tooltip.js" defer></script>

@@ -19,7 +19,7 @@ document.querySelectorAll('.room-block').forEach(element => {
 
                     <div class="tooltip-info">
                         <span>소유자</span>
-                        <strong>${element.dataset.lessor || '-'}</strong>
+                        <strong>${element.dataset.lessorName || '-'}</strong>
                     </div>
 
                     <div class="tooltip-info">

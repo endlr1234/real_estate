@@ -17,12 +17,15 @@ public class Room extends BaseEntity{
 
     private String number; //호실번호
     private int belongingFloor; //소속 층수
+    private boolean advertised = false;// 광고 여부
 
     @Column(columnDefinition = "TEXT")
     private String text; //호실 설명
 
     @Enumerated(EnumType.STRING)
-    private RoomStatus status = RoomStatus.NONE;
+    private RoomStatus status = RoomStatus.NONE;//호실 상태
+
+
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "BUILDING_ID")
@@ -50,11 +53,12 @@ public class Room extends BaseEntity{
         this.building = building;
     }
 
-    public void update(String lessor,String lessorPhone, Person tenant, RoomStatus status, String text) {
+    public void update(String lessor,String lessorPhone, Person tenant, RoomStatus status, String text,boolean advertised) {
         this.lessorName = lessor;
         this.lessorPhone = lessorPhone;
         this.tenant = tenant;
         this.status = status;
         this.text = text;
+        this.advertised = advertised;
     }
 }
