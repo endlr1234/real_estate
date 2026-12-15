@@ -26,7 +26,7 @@
 /* 오른쪽 정보 박스 */
 .room-line-info {
     display: grid;
-    grid-template-columns: 10fr 10fr 10fr 15fr 60fr 5fr;
+    grid-template-columns: 10fr 5fr 10fr 15fr 65fr 5fr;
     flex: 1;
     align-items: center;
     gap: 5px;

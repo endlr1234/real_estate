@@ -26,6 +26,7 @@ roomDetailPanel.addEventListener('show.bs.offcanvas', async function (event) {
         document.getElementById('roomTenantPhone').value = room.tenantPhone ?? '';
 
         document.getElementById('roomStatus').value = room.status;
+        document.getElementById('roomAdvertised').checked = room.advertised;
         document.getElementById('roomText').value = room.text;
 
         const updatedAtElement = document.getElementById('roomUpdatedAt');
@@ -45,7 +46,7 @@ roomDetailPanel.addEventListener('show.bs.offcanvas', async function (event) {
 
 
 // 사이드패널 호실정보 업데이트
-async function updateRoom() {
+async function updateRoom(isAutoSave = false) {
 
     const roomData = {
         number: document.getElementById('roomNumber').value,
@@ -58,6 +59,7 @@ async function updateRoom() {
         tenantId: document.getElementById('tenantId').value || null,
 
         status: document.getElementById('roomStatus').value,
+        advertised: document.getElementById('roomAdvertised').checked,
         text: document.getElementById('roomText').value
     };
 
@@ -66,7 +68,9 @@ async function updateRoom() {
     try {
         const updatedRoom = await saveRoom(roomId, roomData);
 
-        alert('저장되었습니다.');
+        if (!isAutoSave) {
+            alert('저장되었습니다.');
+        }
 
         const originalRoom = roomGrid.querySelector(
             `.room-block[data-room-id="${roomId}"]`
@@ -81,6 +85,20 @@ async function updateRoom() {
             originalRoom.dataset.tenant = updatedRoom.tenantName;
             originalRoom.dataset.tenantId = updatedRoom.tenantId ?? '';
             originalRoom.dataset.text = updatedRoom.text;
+            originalRoom.dataset.advertised = updatedRoom.advertised;
+
+            // 광고 표시 갱신
+            let indicator = originalRoom.querySelector('.advertisement-indicator');
+
+            if (updatedRoom.advertised) {
+                if (!indicator) {
+                    indicator = document.createElement('span');
+                    indicator.className = 'advertisement-indicator';
+                    originalRoom.appendChild(indicator);
+                }
+            } else {
+                indicator?.remove();
+            }
 
             const numberElement = originalRoom.querySelector('strong');
 
@@ -105,10 +123,6 @@ async function updateRoom() {
 
             originalRoom.classList.add(statusClass[roomData.status]);
         }
-
-        bootstrap.Offcanvas.getInstance(
-            document.getElementById('roomDetailPanel')
-        ).hide();
 
         if (currentLineNumber !== null) {
 
@@ -141,3 +155,8 @@ async function saveRoom(roomId, roomData) {
 
     return await response.json();
 }
+
+// 사이드패널 광고 체크박스 변경 시 자동 저장
+document.getElementById('roomAdvertised').addEventListener('change', function () {
+    updateRoom(true);
+});

@@ -46,3 +46,17 @@
         grid-template-columns: repeat(2, minmax(70px, 1fr));
     }
 }
+
+.room-block {
+    position: relative;
+}
+
+.advertisement-indicator {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 7px;
+    height: 7px;
+    background-color: #dc3545;
+    border-radius: 1px;
+}

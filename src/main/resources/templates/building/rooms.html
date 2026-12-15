@@ -156,9 +156,13 @@
                    th:data-status="${room.status}"
                    th:data-tenant="${room.tenantName}"
                    th:data-tenant-id="${room.tenantId}"
-                   th:each="room : ${buildingRoom.rooms}">
+                   th:each="room : ${buildingRoom.rooms}"
+                   th:data-advertised="${room.advertised}">
 
                     <strong th:text="${room.number}">501</strong>
+
+                    <span class="advertisement-indicator"
+                          th:if="${room.advertised}"></span>
                 </a>
             </div>
 
@@ -179,6 +183,7 @@
 <div th:replace="~{building/fragments/room-detail-panel :: roomDetailPanel}"></div>
 <div th:replace="~{building/fragments/person-search-modal :: personSearchModal}"></div>
 <div th:replace="~{building/fragments/person-create-modal :: personCreateModal}"></div>
+<div th:replace="~{building/fragments/room-file-modal :: roomFileModal}"></div>
 
 <!-- 오른쪽 호실 상세정보 패널 -->
 <div aria-labelledby="roomDetailTitle" class="offcanvas offcanvas-end" id="roomDetailPanel" tabindex="-1"
@@ -250,7 +255,7 @@
     </div>
 </div>
 
-<!-- 고객 검색 Modal -->
+<!-- 고객 검색 Modal
 <div aria-hidden="true" aria-labelledby="personSearchModalLabel" class="modal fade" id="personSearchModal" tabindex="-1"
      th:fragment="personSearchModal">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
@@ -271,7 +276,7 @@
             </div>
         </div>
     </div>
-</div>
+</div> -->
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
 </script>
@@ -283,6 +288,7 @@
 <script src="/js/building/room-tooltip.js" defer></script>
 <script src="/js/building/person-search.js" defer></script>
 <script src="/js/building/person-create.js" defer></script>
+<script src="/js/building/room-file.js" defer></script>
 
 </body>
 </html>
