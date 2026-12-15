@@ -57,20 +57,13 @@ public class RoomService {
                 roomDto.getLessorPhone(),
                 tenant,
                 roomDto.getStatus(),
-                roomDto.getText()
+                roomDto.getText(),
+                roomDto.isAdvertised()
         );
 
         log.info("호실 정보 수정 완료 roomId = {}, roomNumber = {}", findRoom.getId(), findRoom.getNumber());
 
-        Map<String, Object> result = new HashMap<>();
-        result.put("id", findRoom.getId());
-        result.put("number", findRoom.getNumber());
-        result.put("status", findRoom.getStatus());
-        result.put("lessorName", findRoom.getLessorName());
-        result.put("lessorPhone", findRoom.getLessorPhone());
-        result.put("tenantName", tenant != null ? tenant.getName() : "없음");
-
-        return result;
+        return createUpdateRoomReponse(findRoom, tenant);
     }
 
     //빌딩에 포함된 룸 전체 불러오기
@@ -81,5 +74,20 @@ public class RoomService {
     //룸 검색
     public Room findById(Long id){
         return roomRepository.findById(id).orElse(null);
+    }
+
+    //룸 업데이트 응답
+    private static Map<String, Object> createUpdateRoomReponse(Room findRoom, Person tenant) {
+        Map<String, Object> result = new HashMap<>();
+        result.put("id", findRoom.getId());
+        result.put("number", findRoom.getNumber());
+        result.put("status", findRoom.getStatus());
+        result.put("lessorName", findRoom.getLessorName());
+        result.put("lessorPhone", findRoom.getLessorPhone());
+        result.put("tenantName", tenant != null ? tenant.getName() : "없음");
+        result.put("tenantId", tenant != null ? tenant.getId() : null);
+        result.put("text", findRoom.getText());
+        result.put("advertised", findRoom.isAdvertised());
+        return result;
     }
 }

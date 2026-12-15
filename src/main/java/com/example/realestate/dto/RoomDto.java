@@ -31,6 +31,8 @@ public class RoomDto {
 
     private LocalDateTime memoUpdatedAt;
 
+    private boolean advertised;//광고 여부
+
     public static RoomDto from(Room room) {
         return new RoomDto(
                 room.getId(),
@@ -43,7 +45,8 @@ public class RoomDto {
                 room.getStatus(),
                 room.getBelongingFloor(),
                 room.getText(),
-                room.getUpdatedAt()
+                room.getUpdatedAt(),
+                room.isAdvertised()
         );
     }
 }

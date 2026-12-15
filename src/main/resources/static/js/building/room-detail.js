@@ -64,24 +64,7 @@ async function updateRoom() {
     const roomId = document.getElementById('roomId').value;
 
     try {
-
-        console.log('roomId:', roomId);
-        console.log('요청 URL:', `/room/${roomId}/edit`);
-
-        const response = await fetch(`/room/${roomId}/edit`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                ...getCsrfHeaders()
-            },
-            body: JSON.stringify(roomData)
-        });
-
-        if (!response.ok) {
-            throw new Error('저장에 실패했습니다.');
-        }
-
-        const updatedRoom = await response.json();
+        const updatedRoom = await saveRoom(roomId, roomData);
 
         alert('저장되었습니다.');
 
@@ -93,9 +76,11 @@ async function updateRoom() {
 
             originalRoom.dataset.status = updatedRoom.status;
             originalRoom.dataset.number = updatedRoom.number;
-            originalRoom.dataset.lessor = updatedRoom.lessorName;
+            originalRoom.dataset.lessorName = updatedRoom.lessorName;
             originalRoom.dataset.lessorPhone = updatedRoom.lessorPhone;
             originalRoom.dataset.tenant = updatedRoom.tenantName;
+            originalRoom.dataset.tenantId = updatedRoom.tenantId ?? '';
+            originalRoom.dataset.text = updatedRoom.text;
 
             const numberElement = originalRoom.querySelector('strong');
 
@@ -137,4 +122,22 @@ async function updateRoom() {
     } catch (error) {
         alert(error.message);
     }
+}
+
+async function saveRoom(roomId, roomData) {
+
+    const response = await fetch(`/room/${roomId}/edit`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            ...getCsrfHeaders()
+        },
+        body: JSON.stringify(roomData)
+    });
+
+    if (!response.ok) {
+        throw new Error('저장에 실패했습니다.');
+    }
+
+    return await response.json();
 }

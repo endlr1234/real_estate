@@ -1,3 +1,4 @@
+
 // 호실 라인별 펼쳐보기
 const roomGrid = document.getElementById('roomGrid');
 const roomLineView = document.getElementById('roomLineView');
@@ -61,9 +62,11 @@ lineButtons.forEach(button => {
         filteredRooms.forEach(room => {
 
             const roomNumber = room.dataset.number;
-            const status = room.dataset.status;
-            const lessor = room.dataset.lessor || '없음';
-            const tenant = room.dataset.tenant || '없음';
+            const status = room.dataset.status || 'NONE';
+
+            const lessorName = room.dataset.lessorName || '';
+            const lessorPhone = room.dataset.lessorPhone || '';
+            const text = room.dataset.text || '';
 
             // 기존 호실 블록 복사
             const roomBlock = room.cloneNode(true);
@@ -77,26 +80,49 @@ lineButtons.forEach(button => {
             info.className = 'room-line-info';
 
             info.innerHTML = `
-                <div class="room-line-field">
+                <div class="room-line-field field-status">
                     <small>상태</small>
-                    <input type="text"
-                           class="form-control form-control-sm"
-                           value="${getRoomStatusText(status)}"
-                           readonly>
+                    <select class="form-select form-select-sm">
+                        <option value="NONE" ${status === 'NONE' ? 'selected' : ''}>없음</option>
+                        <option value="SALE" ${status === 'SALE' ? 'selected' : ''}>매매</option>
+                        <option value="JEONSE" ${status === 'JEONSE' ? 'selected' : ''}>전세</option>
+                        <option value="MONTHLY_RENT" ${status === 'MONTHLY_RENT' ? 'selected' : ''}>월세</option>
+                    </select>
                 </div>
 
-                <div class="room-line-field">
+                <div class="room-line-field field-advertisement">
+                    <small>광고</small>
+                    <select class="form-select form-select-sm">
+                        <option value="NONE">없음</option>
+                        <option value="ADVERTISING">광고중</option>
+                    </select>
+                </div>
+
+                <div class="room-line-field field-owner">
                     <small>소유자</small>
                     <input type="text"
                            class="form-control form-control-sm"
-                           value="${lessor}" readonly>
+                           value="${lessorName}">
                 </div>
 
-                <div class="room-line-field">
-                    <small>임차인</small>
+                <div class="room-line-field field-phone">
+                    <small>번호</small>
                     <input type="text"
                            class="form-control form-control-sm"
-                           value="${tenant}" readonly>
+                           value="${lessorPhone}">
+                </div>
+
+                <div class="room-line-field field-memo">
+                    <small>메모</small>
+                    <input type="text"
+                           class="form-control form-control-sm"
+                           value="${text}">
+                </div>
+
+                <div class="room-line-field field-save">
+                    <button type="button" class="btn btn-outline-primary">
+                        저장
+                    </button>
                 </div>
             `;
 
@@ -123,4 +149,82 @@ showAllRoomsButton.addEventListener('click', function () {
     roomLineView.innerHTML = '';
     roomLineView.classList.add('d-none');
     roomGrid.classList.remove('d-none');
+});
+
+// 라인 화면 호실 저장 버튼
+roomLineView.addEventListener('click', async function (event) {
+
+    const saveButton = event.target.closest('.field-save button');
+
+    if (!saveButton) return;
+
+    const row = saveButton.closest('.room-line-row');
+    const roomBlock = row.querySelector('.room-block');
+    const roomId = roomBlock.dataset.roomId;
+
+    const roomData = {
+        number: roomBlock.dataset.number,
+        lessorName: row.querySelector('.field-owner input').value,
+        lessorPhone: row.querySelector('.field-phone input').value,
+        tenantId: roomBlock.dataset.tenantId || null,
+        status: row.querySelector('.field-status select').value,
+        text: row.querySelector('.field-memo input').value
+    };
+
+    try {
+
+        saveButton.disabled = true;
+
+        const updatedRoom = await saveRoom(roomId, roomData);
+
+        // 기존 호실 블록 데이터 갱신
+        const originalRoom = roomGrid.querySelector(
+            `.room-block[data-room-id="${roomId}"]`
+        );
+
+        if (originalRoom) {
+
+            originalRoom.dataset.status = updatedRoom.status;
+            originalRoom.dataset.number = updatedRoom.number;
+            originalRoom.dataset.lessorName = updatedRoom.lessorName;
+            originalRoom.dataset.lessorPhone = updatedRoom.lessorPhone;
+            originalRoom.dataset.text = updatedRoom.text;
+
+            // 호실 블록 상태 색상 갱신
+            originalRoom.classList.remove(
+                'room-none',
+                'room-sale',
+                'room-jeonse',
+                'room-monthly_rent'
+            );
+
+            const statusClass = {
+                NONE: 'room-none',
+                SALE: 'room-sale',
+                JEONSE: 'room-jeonse',
+                MONTHLY_RENT: 'room-monthly_rent'
+            };
+
+            originalRoom.classList.add(statusClass[updatedRoom.status]);
+        }
+
+        alert('저장되었습니다.');
+
+        //console.log('저장할 호실 ID:', roomId);
+        //console.log('전달할 임차인 ID:', roomData.tenantId);
+        //console.log('전송 데이터:', roomData);
+
+        // 현재 라인 화면 갱신
+        const lineButton = document.querySelector(
+            `.room-line-btn[data-line="${currentLineNumber}"]`
+        );
+
+        lineButton?.click();
+
+    } catch (error) {
+        alert(error.message);
+
+    } finally {
+        saveButton.disabled = false;
+    }
 });
