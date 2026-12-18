@@ -33,6 +33,7 @@ public class MemberController {
         return "member/signUp";
     }
 
+    //회원가입
     @PostMapping("/signup")
     public String signUp(@Valid @ModelAttribute("memberDto") MemberDto memberDto, BindingResult bindingResult) {
         if (bindingResult.hasErrors()) {

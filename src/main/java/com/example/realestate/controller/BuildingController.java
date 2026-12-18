@@ -18,6 +18,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Comparator;
 import java.util.List;
@@ -130,10 +131,19 @@ public class BuildingController {
 
     //삭제
     @PostMapping("/{buildingId}/delete")
-    public ResponseEntity<String> deleteBuilding(@PathVariable("buildingId") Long buildingId) {
+    public String deleteBuilding(@PathVariable("buildingId") Long buildingId,
+                                 @AuthenticationPrincipal UserDetails userDetails) {
+
         buildingService.deleteBuilding(buildingId);
 
-        return ResponseEntity.ok("건물 정보가 삭제되었습니다.");
+        Member member = memberService.findByLoginId(userDetails.getUsername());
+
+        if(buildingService.existsByMember(member)){
+            Building firstBuilding = buildingService.findFirstByMember(member);
+            return "redirect:/building/"+ firstBuilding.getId() +"/rooms";
+        }
+
+        return "redirect:/building/no-building";
     }
 
     //등록 건물이 없을경우 호출

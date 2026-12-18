@@ -6,6 +6,10 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -18,6 +22,9 @@ public class Room extends BaseEntity{
     private String number; //호실번호
     private int belongingFloor; //소속 층수
     private boolean advertised = false;// 광고 여부
+    private LocalDate contractDate; //호실 계약일
+    private LocalDate expirationDate; //호실 계약 만료일
+    private Long maximumSecuredAmount;//채권최고액
 
     @Column(columnDefinition = "TEXT")
     private String text; //호실 설명
@@ -25,24 +32,20 @@ public class Room extends BaseEntity{
     @Enumerated(EnumType.STRING)
     private RoomStatus status = RoomStatus.NONE;//호실 상태
 
-
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "BUILDING_ID")
     private Building building; //건물
-
-    private String lessorName;//소유주 이름
-    private String lessorPhone;//소유주 휴대폰번호
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "TENANT_ID")
     private Person tenant; //세입자
 
+    @OneToMany(mappedBy = "room",cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<Lessor> lessors =  new ArrayList<>();// 소유주
+
     @Builder
-    public Room(String number, String lessor,String lessorPhone, Person tenant, Building building) {
+    public Room(String number, Person tenant, Building building) {
         this.number = number;
-        this.lessorName = lessor;
-        this.lessorPhone = lessorPhone;
         this.tenant = tenant;
         this.building = building;
     }
@@ -53,12 +56,17 @@ public class Room extends BaseEntity{
         this.building = building;
     }
 
-    public void update(String lessor,String lessorPhone, Person tenant, RoomStatus status, String text,boolean advertised) {
-        this.lessorName = lessor;
-        this.lessorPhone = lessorPhone;
+    public void update(Person tenant,
+                       RoomStatus status,
+                       String text,
+                       boolean advertised,
+                       LocalDate contractDate,
+                       LocalDate expirationDate) {
         this.tenant = tenant;
         this.status = status;
         this.text = text;
         this.advertised = advertised;
+        this.contractDate = contractDate;
+        this.expirationDate = expirationDate;
     }
 }
