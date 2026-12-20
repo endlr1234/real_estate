@@ -136,6 +136,53 @@
 
             </div>
 
+            <!-- 채권최고액 정보 -->
+            <div class="row g-2 mb-3 align-items-end">
+
+                <!-- 채권최고액 -->
+                <div class="col-5">
+                    <label for="maximumSecuredAmount" class="form-label">
+                        채권최고액
+                    </label>
+                    <input type="text"
+                           inputmode="numeric"
+                           id="maximumSecuredAmount"
+                           name="maximumSecuredAmount"
+                           class="form-control amount-input"
+                           placeholder="채권최고액 입력">
+                </div>
+
+                <!-- 채무비율 -->
+                <div class="col-2">
+                    <label for="maxAmountRatio" class="form-label">
+                        비율
+                    </label>
+                    <select class="form-select"
+                            id="maxAmountRatio"
+                            name="maxAmountRatio"
+                            style="font-size: 12px; height: 38px; padding-top: 6px; padding-bottom: 6px;">
+                        <option value="RATIO_120">120%</option>
+                        <option value="RATIO_130">130%</option>
+                        <option value="RATIO_140">140%</option>
+                        <option value="RATIO_150">150%</option>
+                    </select>
+                </div>
+
+                <!-- 실채무 -->
+                <div class="col-5">
+                    <label for="unsubstantiatedAmount" class="form-label">
+                        실채무액
+                    </label>
+                    <input type="text"
+                           id="unsubstantiatedAmount"
+                           name="unsubstantiatedAmount"
+                           class="form-control"
+                           placeholder="실채무액"
+                           readonly>
+                </div>
+
+            </div>
+
             <!-- 임차인 -->
             <div class="mb-3">
                 <label class="form-label">임차인</label>

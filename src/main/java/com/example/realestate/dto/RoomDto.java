@@ -1,6 +1,6 @@
 package com.example.realestate.dto;
 
-import com.example.realestate.entity.Lessor;
+import com.example.realestate.entity.MaxAmountRatio;
 import com.example.realestate.entity.Room;
 import com.example.realestate.entity.RoomStatus;
 import jakarta.validation.constraints.NotNull;
@@ -31,26 +31,31 @@ public class RoomDto {
     private boolean advertised;//광고 여부
     private LocalDate contractDate; //호실 계약일
     private LocalDate expirationDate; //호실 계약 만료일
+    private Long maximumSecuredAmount;//채권최고액
+    private Long unsubstantiatedAmount;//실채무
+    private MaxAmountRatio maxAmountRatio;//채권최고액 배율
+
 
     List<LessorDto> lessors;//소유주 목록
 
     public static RoomDto from(Room room) {
         return new RoomDto(
-                room.getId(),
-                room.getNumber(),
-                room.getTenant() != null ? room.getTenant().getId() : null,
-                room.getTenant() != null ? room.getTenant().getName() : null,
-                room.getTenant() != null ? room.getTenant().getPhone() : null,
-                room.getStatus(),
-                room.getBelongingFloor(),
-                room.getText(),
-                room.getUpdatedAt(),
-                room.isAdvertised(),
-                room.getContractDate(),
-                room.getExpirationDate(),
-                room.getLessors().stream()
-                        .map(LessorDto::from)
-                        .toList()
-        );
+                        room.getId(),
+                        room.getNumber(),
+                        room.getTenant() != null ? room.getTenant().getId() : null,
+                        room.getTenant() != null ? room.getTenant().getName() : null,
+                        room.getTenant() != null ? room.getTenant().getPhone() : null,
+                        room.getStatus(),
+                        room.getBelongingFloor(),
+                        room.getText(),
+                        room.getUpdatedAt(),
+                        room.isAdvertised(),
+                        room.getContractDate(),
+                        room.getExpirationDate(),
+                        room.getMaximumSecuredAmount(),
+                        room.getUnsubstantiatedAmount(),
+                        room.getMaxAmountRatio(),
+                        room.getLessors().stream().map(LessorDto::from).toList()
+                );
     }
 }

@@ -24,13 +24,18 @@ public class Room extends BaseEntity{
     private boolean advertised = false;// 광고 여부
     private LocalDate contractDate; //호실 계약일
     private LocalDate expirationDate; //호실 계약 만료일
-    private Long maximumSecuredAmount;//채권최고액
 
     @Column(columnDefinition = "TEXT")
     private String text; //호실 설명
 
     @Enumerated(EnumType.STRING)
     private RoomStatus status = RoomStatus.NONE;//호실 상태
+
+    private Long maximumSecuredAmount;//채권최고액
+    private Long unsubstantiatedAmount;//실채무
+
+    @Enumerated(EnumType.STRING)
+    private MaxAmountRatio maxAmountRatio = MaxAmountRatio.RATIO_120;// 채무율
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "BUILDING_ID")
@@ -61,12 +66,18 @@ public class Room extends BaseEntity{
                        String text,
                        boolean advertised,
                        LocalDate contractDate,
-                       LocalDate expirationDate) {
+                       LocalDate expirationDate,
+                       Long maximumSecuredAmount,
+                       Long unsubstantiatedAmount,
+                       MaxAmountRatio maxAmountRatio) {
         this.tenant = tenant;
         this.status = status;
         this.text = text;
         this.advertised = advertised;
         this.contractDate = contractDate;
         this.expirationDate = expirationDate;
+        this.maximumSecuredAmount = maximumSecuredAmount;
+        this.unsubstantiatedAmount = unsubstantiatedAmount;
+        this.maxAmountRatio = maxAmountRatio;
     }
 }

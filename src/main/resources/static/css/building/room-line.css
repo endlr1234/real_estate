@@ -31,8 +31,8 @@
     grid-template-columns:
         minmax(90px, 8.5fr)
         50px
-        minmax(280px, 28fr)
-        minmax(0, 51fr)
+        minmax(340px, 34fr)
+        minmax(0, 45fr)
         60px;
     column-gap: 3px;
     row-gap: 5px;
@@ -99,6 +99,16 @@
     box-sizing: border-box;
 }
 
+/* 소유자 추가 버튼 */
+.field-owner > .add-line-lessor {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-size: 11px;
+    padding: 4px 6px;
+    margin-top: 1px;
+}
+
+
 .field-owner > small {
     flex-shrink: 0;
     padding-top: 5px;
@@ -123,48 +133,136 @@
     min-width: 0;
 }
 
-/* 소유자 이름 */
-.line-lessor-row .lessor-name {
-    flex: 1.5;
-    min-width: 0;
-    width: 0;
-}
-
-/* 소유자 성별 */
+/* 성별 */
 .line-lessor-row .lessor-gender {
-    flex: 0 0 65px;
-    min-width: 65px;
+    flex: 0 0 62px;
+    width: 62px;
+    min-width: 62px;
     font-size: 11px;
     padding: 3px 2px;
 }
 
-/* 소유자 전화번호 */
-.line-lessor-row .lessor-phone {
-    flex: 3.5;
+/* 이름 */
+.line-lessor-row .lessor-name {
+    flex: 2.5;
     min-width: 0;
     width: 0;
 }
 
-/* 소유자 입력창 공통 */
+/* 통신사 */
+.line-lessor-row .lessor-mobile {
+    flex: 0 0 72px;
+    width: 72px;
+    min-width: 72px;
+    font-size: 11px;
+    padding: 3px 2px;
+}
+
+/* 전화번호 */
+.line-lessor-row .lessor-phone {
+    flex: 5.5;
+    min-width: 0;
+    width: 0;
+}
+
+/* 입력창 공통 */
 .line-lessor-row input,
 .line-lessor-row select {
     box-sizing: border-box;
     font-size: 12px;
 }
 
+/* 삭제 버튼 */
+.line-lessor-row .lessor-remove {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 28px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    line-height: 1;
+}
+
 /* 메모 */
 .field-memo {
     display: flex;
+    align-items: center;
+    gap: 5px;
+    position: relative;
     min-width: 0;
     width: 100%;
 }
 
-.field-memo input {
+/* 메모 버튼 */
+.field-memo .memo-toggle {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-size: 11px;
+    padding: 4px 6px;
+}
+
+/* 메모 입력창 */
+.field-memo .line-memo {
     flex: 1;
     min-width: 0;
     width: 0;
+    height: 31px;
+    min-height: 31px;
+    padding: 4px 6px;
     box-sizing: border-box;
     font-size: 12px;
+    line-height: 1.4;
+    resize: none;
+    overflow: hidden;
+}
+
+/* 메모 확장 상태 */
+.field-memo.expanded {
+    align-items: flex-start;
+}
+
+/* 확장된 메모 입력창 */
+.field-memo.expanded .line-memo {
+    height: 110px;
+    min-height: 110px;
+    overflow-y: auto;
+}
+
+/* 메모 툴팁 */
+.line-memo-tooltip {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 6px);
+    right: 0;
+
+    width: max-content;
+    max-width: 350px;
+    max-height: 200px;
+    overflow-y: auto;
+
+    padding: 10px 12px;
+
+    background: #fff;
+    color: #212529;
+    border: 1px solid #333;
+    border-radius: 6px;
+
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    z-index: 1000;
+    pointer-events: none;
+
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+/* 툴팁 표시 */
+.line-memo-tooltip.show {
+    display: block;
 }
 
 /* 저장 */

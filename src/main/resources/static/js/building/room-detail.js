@@ -168,6 +168,17 @@ roomDetailPanel.addEventListener('show.bs.offcanvas', async function (event) {
         document.getElementById('contractDate').value = room.contractDate || '';
         document.getElementById('expirationDate').value = room.expirationDate || '';
 
+        //채권최고액 정보
+        document.getElementById('maximumSecuredAmount').value =
+            room.maximumSecuredAmount != null
+                ? Number(room.maximumSecuredAmount).toLocaleString('ko-KR')
+                : '';
+        document.getElementById('maxAmountRatio').value = room.maxAmountRatio ?? 'RATIO_120';
+        document.getElementById('unsubstantiatedAmount').value =
+            room.unsubstantiatedAmount != null
+                ? Number(room.unsubstantiatedAmount).toLocaleString('ko-KR')
+                : '';
+
         if (updatedAtElement) {
             if (room.memoUpdatedAt) {
                 const updatedAt = new Date(room.memoUpdatedAt);
@@ -202,7 +213,12 @@ async function updateRoom(isAutoSave = false) {
         advertised: document.getElementById('roomAdvertised').checked,
         text: document.getElementById('roomText').value,
         contractDate: document.getElementById('contractDate').value || null,
-        expirationDate: document.getElementById('expirationDate').value || null
+        expirationDate: document.getElementById('expirationDate').value || null,
+
+        //채권최고액 정보
+        maximumSecuredAmount:document.getElementById('maximumSecuredAmount').value.replaceAll(',', '') || null,
+        maxAmountRatio:document.getElementById('maxAmountRatio').value || null,
+        unsubstantiatedAmount:document.getElementById('unsubstantiatedAmount').value.replaceAll(',', '') || null
     };
 
     const roomId = document.getElementById('roomId').value;
@@ -238,6 +254,9 @@ async function updateRoom(isAutoSave = false) {
             originalRoom.dataset.advertised = updatedRoom.advertised;
             originalRoom.dataset.contractDate = updatedRoom.contractDate ?? '';
             originalRoom.dataset.expirationDate = updatedRoom.expirationDate ?? '';
+            originalRoom.dataset.maximumSecuredAmount =updatedRoom.maximumSecuredAmount ?? '';
+            originalRoom.dataset.maxAmountRatio =updatedRoom.maxAmountRatio ?? '';
+            originalRoom.dataset.unsubstantiatedAmount = updatedRoom.unsubstantiatedAmount ?? '';
 
             // 광고 표시 갱신
             let indicator = originalRoom.querySelector(
@@ -317,4 +336,19 @@ async function saveRoom(roomId, roomData) {
 // 광고 체크박스 변경 시 자동 저장
 document.getElementById('roomAdvertised').addEventListener('change', function () {
     updateRoom(true);
+});
+
+//채권 최고액 입력시 콤마적용
+document.querySelectorAll('.amount-input').forEach(input => {
+
+    input.addEventListener('input', function () {
+
+        const value = this.value.replace(/[^0-9]/g, '');
+
+        this.value = value
+            ? Number(value).toLocaleString('ko-KR')
+            : '';
+
+    });
+
 });

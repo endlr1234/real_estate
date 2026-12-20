@@ -47,8 +47,22 @@ function addLineLessor(container, lessor = {}) {
     const nameInput = document.createElement('input');
     nameInput.type = 'text';
     nameInput.className = 'form-control form-control-sm lessor-name';
-    nameInput.placeholder = '소유자 이름';
+    nameInput.placeholder = '이름';
     nameInput.value = lessor.lessorName ?? '';
+
+   // 통신사 선택
+   const mobileSelect = document.createElement('select');
+   mobileSelect.className = 'form-select form-select-sm lessor-mobile';
+
+   mobileSelect.innerHTML = `
+       <option value="">통신사</option>
+       <option value="SKT">SKT</option>
+       <option value="KT">KT</option>
+       <option value="LGU">LG U+</option>
+       <option value="OTHER">기타</option>
+   `;
+
+   mobileSelect.value = lessor.mobile ?? '';
 
     // 전화번호 입력
     const phoneInput = document.createElement('input');
@@ -57,7 +71,21 @@ function addLineLessor(container, lessor = {}) {
     phoneInput.placeholder = '전화번호';
     phoneInput.value = lessor.lessorPhone ?? '';
 
-    row.append(genderSelect, nameInput, phoneInput);
+    // 삭제 버튼
+    const removeButton = document.createElement('button');
+    removeButton.type = 'button';
+    removeButton.className = 'btn btn-sm btn-outline-danger lessor-remove';
+    removeButton.textContent = '×';
+    removeButton.title = '소유자 삭제';
+
+    row.append(
+        genderSelect,
+        nameInput,
+        mobileSelect,
+        phoneInput,
+        removeButton
+    );
+
     container.appendChild(row);
 }
 
@@ -141,13 +169,22 @@ lineButtons.forEach(button => {
                     </div>
 
                     <div class="room-line-field field-owner">
-                        <small>소유자</small>
+                        <button type="button"
+                                class="btn btn-sm btn-outline-secondary add-line-lessor">
+                            소유자
+                        </button>
                         <div class="line-lessor-list"></div>
                     </div>
 
                     <div class="room-line-field field-memo">
-                        <small>메모</small>
-                        <input type="text" class="form-control form-control-sm">
+                        <button type="button"
+                                class="btn btn-sm btn-outline-secondary memo-toggle">
+                            메모
+                        </button>
+
+                        <textarea class="form-control form-control-sm line-memo"
+                                  rows="1"
+                                  placeholder="메모 입력"></textarea>
                     </div>
 
                     <div class="room-line-field field-save">
@@ -165,7 +202,32 @@ lineButtons.forEach(button => {
                     advertised;
 
                 // 메모 설정
-                info.querySelector('.field-memo input').value = text;
+                const memoInput = info.querySelector('.line-memo');
+                memoInput.value = text;
+
+                // 메모 툴팁 생성
+                const memoTooltip = document.createElement('div');
+                memoTooltip.className = 'line-memo-tooltip';
+
+                info.querySelector('.field-memo').appendChild(memoTooltip);
+
+                // 메모에 마우스를 올리면 전체 내용 표시
+                memoInput.addEventListener('mouseenter', function () {
+                    if (!this.value.trim()) return;
+
+                    memoTooltip.textContent = this.value;
+                    memoTooltip.classList.add('show');
+                });
+
+                // 마우스를 빼면 툴팁 숨김
+                memoInput.addEventListener('mouseleave', function () {
+                    memoTooltip.classList.remove('show');
+                });
+
+                // 메모 입력 내용 변경 시 툴팁 내용 갱신
+                memoInput.addEventListener('input', function () {
+                    memoTooltip.textContent = this.value;
+                });
 
                 // 소유자 목록 생성
                 const lessorContainer = info.querySelector(
@@ -193,6 +255,8 @@ lineButtons.forEach(button => {
 
 // 소유자 추가 및 삭제
 roomLineView.addEventListener('click', function (event) {
+
+    // 소유자 추가
     const addButton = event.target.closest('.add-line-lessor');
 
     if (addButton) {
@@ -204,13 +268,25 @@ roomLineView.addEventListener('click', function (event) {
         return;
     }
 
-    const removeButton = event.target.closest(
-        '.line-lessor-row button'
-    );
+    // 소유자 삭제
+    const removeButton = event.target.closest('.lessor-remove');
 
     if (removeButton) {
-        const lessorRow = removeButton.closest('.line-lessor-row');
-        lessorRow.remove();
+        removeButton.closest('.line-lessor-row').remove();
+    }
+
+    // 메모 확장 및 축소
+    const memoButton = event.target.closest('.memo-toggle');
+
+    if (memoButton) {
+        const memoField = memoButton.closest('.field-memo');
+        const memoInput = memoField.querySelector('.line-memo');
+
+        const isExpanded = memoField.classList.toggle('expanded');
+
+        memoInput.rows = isExpanded ? 5 : 1;
+
+        return;
     }
 });
 
@@ -253,11 +329,13 @@ roomLineView.addEventListener('click', async function (event) {
 
             gender: lessorRow.querySelector('.lessor-gender').value || null,
 
-            mobile: lessorRow.dataset.mobile || null
+            mobile: lessorRow.querySelector('.lessor-mobile').value || null
         };
     }).filter(lessor =>
         lessor.lessorName ||
-        lessor.lessorPhone
+        lessor.lessorPhone ||
+        lessor.gender ||
+        lessor.mobile
     );
 
     // 호실 데이터 구성
@@ -275,7 +353,7 @@ roomLineView.addEventListener('click', async function (event) {
         ).checked,
 
         text: row.querySelector(
-            '.field-memo input'
+            '.field-memo textarea'
         ).value
     };
 

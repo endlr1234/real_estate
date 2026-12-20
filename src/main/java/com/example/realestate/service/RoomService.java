@@ -2,10 +2,7 @@ package com.example.realestate.service;
 
 import com.example.realestate.dto.LessorDto;
 import com.example.realestate.dto.RoomDto;
-import com.example.realestate.entity.Building;
-import com.example.realestate.entity.Lessor;
-import com.example.realestate.entity.Person;
-import com.example.realestate.entity.Room;
+import com.example.realestate.entity.*;
 import com.example.realestate.repository.LessorRepository;
 import com.example.realestate.repository.PersonRepository;
 import com.example.realestate.repository.RoomRepository;
@@ -14,6 +11,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
@@ -52,11 +51,7 @@ public class RoomService {
                 : null;
 
         //메모내용 변경시 날짜값 입력
-        if (!Objects.equals(findRoom.getText(), roomDto.getText()) && !roomDto.getText().equals("")) {
-            String getText = roomDto.getText();
-            getText = getText+" "+LocalDate.now().toString();
-            roomDto.setText(getText);
-        }
+        insertMemoDateTime(roomDto, findRoom);
 
         //알림 생성
         if(findRoom.getExpirationDate() != roomDto.getExpirationDate()){
@@ -66,13 +61,22 @@ public class RoomService {
 
         lessorUpdate(roomDto, findRoom);
 
+        Long unsubstantiatedAmount = null;
+
+        if(roomDto.getMaximumSecuredAmount() != null){
+            unsubstantiatedAmount = calUnsubstantiatedAmount(roomDto.getMaximumSecuredAmount(),roomDto.getMaxAmountRatio());
+        }
+
         findRoom.update(
                 tenant,
                 roomDto.getStatus(),
                 roomDto.getText(),
                 roomDto.isAdvertised(),
                 roomDto.getContractDate(),
-                roomDto.getExpirationDate()
+                roomDto.getExpirationDate(),
+                roomDto.getMaximumSecuredAmount(),
+                unsubstantiatedAmount,
+                roomDto.getMaxAmountRatio()
         );
 
         log.info("호실 정보 수정 완료 roomId = {}, roomNumber = {}", findRoom.getId(), findRoom.getNumber());
@@ -90,6 +94,22 @@ public class RoomService {
         return roomRepository.findById(id).orElse(null);
     }
 
+    //메모 변경시 날짜값 입력
+    private void insertMemoDateTime(RoomDto roomDto, Room findRoom) {
+        if (!Objects.equals(findRoom.getText(), roomDto.getText()) && !roomDto.getText().equals("")) {
+            String getText = roomDto.getText();
+            getText = getText+" "+LocalDate.now().toString();
+            roomDto.setText(getText);
+        }
+    }
+
+    //실채무값 계산
+    private Long calUnsubstantiatedAmount(Long maximumSecuredAmount, MaxAmountRatio maxAmountRatio){
+        BigDecimal ratio = BigDecimal.valueOf(maxAmountRatio.getValue()).divide(BigDecimal.valueOf(100));
+        BigDecimal actualDebt = BigDecimal.valueOf(maximumSecuredAmount).divide(ratio, 0, RoundingMode.HALF_UP);
+        return actualDebt.longValue();
+    }
+
     //룸 업데이트 응답
     private Map<String, Object> createUpdateRoomResponse(Room findRoom, Person tenant) {
         Map<String, Object> result = new HashMap<>();
@@ -105,6 +125,9 @@ public class RoomService {
                 .toList());
         result.put("contractDate", findRoom.getContractDate());
         result.put("expirationDate", findRoom.getExpirationDate());
+        result.put("maximumSecuredAmount", findRoom.getMaximumSecuredAmount());
+        result.put("maxAmountRatio", findRoom.getMaxAmountRatio());
+        result.put("unsubstantiatedAmount", findRoom.getUnsubstantiatedAmount());
         return result;
     }
 

@@ -34,4 +34,8 @@ public class Notification extends BaseEntity{
         this.member = member;
         this.room = room;
     }
+
+    public void updateAdvertised(boolean advertised) {
+        this.advertised = advertised;
+    }
 }
