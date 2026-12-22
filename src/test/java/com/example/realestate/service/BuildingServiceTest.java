@@ -71,7 +71,7 @@ class BuildingServiceTest {
         BuildingDto buildingDto = BuildingDto.from(building);
 
         //when
-        Long findId = buildingService.createBuilding(buildingDto, findMember);
+        Long findId = buildingService.createBuilding(buildingDto, findMember.getLoginId());
 
         em.flush();
         em.clear();
@@ -99,7 +99,7 @@ class BuildingServiceTest {
                 .build();
 
         BuildingDto buildingDto = BuildingDto.from(building);
-        Long buildingId = buildingService.createBuilding(buildingDto, findMember);
+        Long buildingId = buildingService.createBuilding(buildingDto, findMember.getLoginId());
 
         em.flush();
         em.clear();

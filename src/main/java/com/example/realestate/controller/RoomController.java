@@ -22,9 +22,9 @@ public class RoomController {
 
     //사이드패널에 들어갈 상세정보
     @GetMapping("/{roomId}/detail")
-    public RoomDto getRoomDetail(@PathVariable("roomId") Long id) {
+    public RoomDto getRoomDetail(@PathVariable("roomId") Long id, @AuthenticationPrincipal UserDetails userDetails) {
 
-        Room room = roomService.findById(id);
+        Room room = roomService.findById(id, userDetails.getUsername());
 
         return RoomDto.from(room);
     }

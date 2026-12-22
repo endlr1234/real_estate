@@ -6,6 +6,8 @@ import com.example.realestate.service.PersonService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -24,14 +26,8 @@ public class PersonController {
 
     //고객 명단 호출
     @GetMapping
-    public String personList(Model model) {
-        List<Person> persons = personService.findAll();
-
-        List<PersonDto> personDtoList = persons.stream()
-                .map(PersonDto::from)
-                .toList();
-
-        model.addAttribute("personDtoList", personDtoList);
+    public String personList(Model model, @AuthenticationPrincipal UserDetails userDetails) {
+        model.addAttribute("personDtoList", personService.findAllByLoginId(userDetails.getUsername()));
 
         return "person/personList";
     }
@@ -45,36 +41,37 @@ public class PersonController {
 
     //고객 등록
     @PostMapping("/create")
-    public String createPerson(@Valid @ModelAttribute("personDto") PersonDto personDto, BindingResult bindingResult) {
+    public String createPerson(@Valid @ModelAttribute("personDto") PersonDto personDto,
+                               BindingResult bindingResult,
+                               @AuthenticationPrincipal UserDetails  userDetails) {
 
         if(bindingResult.hasErrors()) {
             return "person/createPerson";
         }
 
-        Person person = Person.builder()
-                .name(personDto.getName())
-                .phone(personDto.getPhone())
-                .idNumber(personDto.getIdNumber())
-                .memo(personDto.getMemo())
-                .build();
-
-        personService.createPerson(person);
+        personService.createPerson(personDto, userDetails.getUsername());
 
         return "redirect:/person";
     }
 
     //고객 상세정보 폼
     @GetMapping("/{personId}/detail")
-    public String personDetail(@PathVariable("personId") Long personId, Model model) {
-        PersonDto personDto = PersonDto.from(personService.findById(personId));
+    public String personDetail(@PathVariable("personId") Long personId,
+                               Model model,
+                               @AuthenticationPrincipal UserDetails userDetails) {
+
+        PersonDto personDto = PersonDto.from(personService.findById(personId, userDetails.getUsername()));
         model.addAttribute("personDto", personDto);
         return "person/personDetail";
     }
 
     //고객 삭제 폼
     @GetMapping("/{personId}/delete")
-    public String deletePersonForm(@PathVariable("personId") Long personId, Model model) {
-        PersonDto personDto = PersonDto.from(personService.findById(personId));
+    public String deletePersonForm(@PathVariable("personId") Long personId,
+                                   Model model,
+                                   @AuthenticationPrincipal UserDetails userDetails) {
+
+        PersonDto personDto = PersonDto.from(personService.findById(personId, userDetails.getUsername()));
         model.addAttribute("personDto", personDto);
 
         return "person/deletePerson";
@@ -82,17 +79,21 @@ public class PersonController {
 
     //고객 삭제
     @PostMapping("/{personId}/delete")
-    public String deletePerson(@PathVariable("personId") Long personId) {
-        personService.delete(personId);
+    public String deletePerson(@PathVariable("personId") Long personId,
+                               @AuthenticationPrincipal UserDetails userDetails) {
+
+        personService.delete(personId, userDetails.getUsername());
 
         return "redirect:/person";
     }
 
     //고객 정보 수정폼 호출
     @GetMapping("/{personId}/edit")
-    public String editPersonForm(@PathVariable("personId") Long personId, Model model) {
+    public String editPersonForm(@PathVariable("personId") Long personId,
+                                 Model model,
+                                 @AuthenticationPrincipal UserDetails userDetails) {
 
-        PersonDto personDto = PersonDto.from(personService.findById(personId));
+        PersonDto personDto = PersonDto.from(personService.findById(personId, userDetails.getUsername()));
         model.addAttribute("personDto", personDto);
         return "person/editPerson";
     }
@@ -101,26 +102,24 @@ public class PersonController {
     @PostMapping("/{personId}/edit")
     public String editPerson(@PathVariable("personId") Long personId,
                              @ModelAttribute PersonDto personDto,
-                             BindingResult bindingResult) {
+                             BindingResult bindingResult,
+                             @AuthenticationPrincipal UserDetails userDetails) {
 
         if(bindingResult.hasErrors()) {
             return "person/editPerson";
         }
 
-        personService.update(personId, personDto);
+        personService.update(personId, personDto, userDetails.getUsername());
         return "redirect:/person/" + personId + "/detail";
     }
 
     //고객 검색
     @GetMapping("/search")
-    public String search(@RequestParam("searchName") String searchName, Model model) {
-        List<Person> persons = personService.findAllByNameContaining(searchName);
+    public String search(@RequestParam("searchName") String searchName,
+                         Model model,
+                         @AuthenticationPrincipal UserDetails userDetails) {
 
-        List<PersonDto> personDtoList = persons.stream()
-                .map(PersonDto::from)
-                .toList();
-
-        model.addAttribute("personDtoList", personDtoList);
+        model.addAttribute("personDtoList", personService.findAllByNameContaining(searchName, userDetails.getUsername()));
         model.addAttribute("searchName", searchName);
 
         return "person/personList";
@@ -129,20 +128,17 @@ public class PersonController {
     //모달용 고객 명단 호출(Json)
     @GetMapping("/personsJson")
     @ResponseBody
-    public ResponseEntity<List<PersonDto>> personListJson() {
-        List<Person> persons = personService.findAll();
+    public ResponseEntity<List<PersonDto>> personListJson(@AuthenticationPrincipal UserDetails  userDetails) {
 
-        List<PersonDto> personDtoList = persons.stream()
-                .map(PersonDto::from)
-                .toList();
-
-        return ResponseEntity.ok(personDtoList);
+        return ResponseEntity.ok(personService.findAllByLoginId(userDetails.getUsername()));
     }
 
     // 모달 전용 고객 등록
     @PostMapping("/create-modal")
     @ResponseBody
-    public ResponseEntity<Map<String, Object>> createPersonModal(@Valid @ModelAttribute("personDto") PersonDto personDto, BindingResult bindingResult) {
+    public ResponseEntity<Map<String, Object>> createPersonModal(@Valid @ModelAttribute("personDto") PersonDto personDto,
+                                                                 BindingResult bindingResult,
+                                                                 @AuthenticationPrincipal UserDetails  userDetails) {
 
         // 입력값 검증 실패
         if (bindingResult.hasErrors()) {
@@ -156,16 +152,9 @@ public class PersonController {
             return ResponseEntity.badRequest().body(errors);
         }
 
-            Person person = Person.builder()
-                    .name(personDto.getName())
-                    .phone(personDto.getPhone())
-                    .idNumber(personDto.getIdNumber())
-                    .build();
-
-            personService.createPerson(person);
+            personService.createPerson(personDto,userDetails.getUsername());
 
             return ResponseEntity.ok().build();
     }
-
 
 }

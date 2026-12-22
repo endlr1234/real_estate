@@ -1,11 +1,15 @@
 package com.example.realestate.entity;
 
+import com.example.realestate.dto.MemberDto;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Getter
@@ -27,18 +31,33 @@ public class Member extends BaseEntity{
     @Enumerated(EnumType.STRING)
     private MemberRole memberRole = MemberRole.USER;
 
+    @Enumerated(EnumType.STRING)
+    private MemberStatus memberStatus = MemberStatus.PENDING;
+
+    @OneToMany(mappedBy = "member", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<Building> buildings = new ArrayList<>();
+
+    @OneToMany(mappedBy = "member", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<Person> persons = new ArrayList<>();
+
     @Builder
-    public Member(String loginId, String password, String name, String email, String phone, MemberRole memberRole) {
+    public Member(String loginId, String password, String name, String email, String phone, MemberRole memberRole, MemberStatus memberStatus) {
         this.loginId = loginId;
         this.password = password;
         this.name = name;
         this.email = email;
         this.phone = phone;
         this.memberRole = memberRole;
+        this.memberStatus = memberStatus;
     }
 
     public void encodePassword(String password) {
         this.password = password;
+    }
+
+    //회원 승인 거절 메서드
+    public void confirmMember(MemberStatus memberStatus) {
+        this.memberStatus = memberStatus;
     }
 
 }

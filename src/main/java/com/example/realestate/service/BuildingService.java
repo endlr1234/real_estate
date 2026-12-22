@@ -18,10 +18,12 @@ public class BuildingService {
 
     private final BuildingRepository buildingRepository;
     private final RoomService roomService;
+    private final MemberService memberService;
 
     //건물 생성
     @Transactional
-    public Long createBuilding(BuildingDto buildingDto, Member member) {
+    public Long createBuilding(BuildingDto buildingDto, String loginId) {
+        Member member = findMember(loginId);
 
         Building building = Building.builder()
                 .name(buildingDto.getName())
@@ -42,29 +44,29 @@ public class BuildingService {
 
     //삭제
     @Transactional
-    public void deleteBuilding(Long buildingId) {
-        buildingRepository.deleteById(buildingId);
+    public void deleteBuilding(Long buildingId, String loginId) {
+        Member member = findMember(loginId);
+        buildingRepository.deleteByIdAndMember(buildingId, member);
         log.info("건물 삭제 완료 buildingId = {}", buildingId);
     }
 
-    public Building findBuilding(Long buildingId) {
-        return buildingRepository.findById(buildingId).orElse(null);
-    }
-
-    //로그인한 사용자의 빌딩 검색
-    public Building findBuildingByBuildingIdAndMemberId(Long buildingId, Long memberId) {
-        return buildingRepository.findByIdAndMemberId(buildingId, memberId).orElse(null);
+    public Building findBuilding(Long buildingId, String loginId) {
+        Member member = findMember(loginId);
+        return buildingRepository.findByIdAndMember(buildingId, member).orElse(null);
     }
 
     //빌딩 목록
-    public List<Building> findAllBuildingsByMember(Member member) {
+    public List<Building> findAllBuildingsByMember(String loginId) {
+        Member member = findMember(loginId);
         return buildingRepository.findAllByMember(member);
     }
 
     //수정
     @Transactional
-    public void updateBuilding(Long id,BuildingDto buildingDto) {
-        Building building = buildingRepository.findById(id).orElse(null);
+    public void updateBuilding(Long id,BuildingDto buildingDto, String loginId) {
+        Member member = findMember(loginId);
+
+        Building building = buildingRepository.findByIdAndMember(id, member).orElse(null);
 
         building.updateBuilding(
                 buildingDto.getName(),
@@ -83,5 +85,10 @@ public class BuildingService {
     //멤버가 가지고있는 첫번째 건물 가져오기
     public Building findFirstByMember(Member member) {
         return buildingRepository.findFirstByMemberOrderByIdAsc(member).orElse(null);
+    }
+
+    //회원 조회
+    private Member findMember(String loginId) {
+        return memberService.findByLoginId(loginId);
     }
 }

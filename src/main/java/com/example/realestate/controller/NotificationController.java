@@ -38,8 +38,8 @@ public class NotificationController {
 
     //알림 삭제
     @PostMapping("/{notificationId}/delete")
-    public String deleteNotification(@PathVariable("notificationId") Long notificationId) {
-        notificationService.deleteById(notificationId);
+    public String deleteNotification(@PathVariable("notificationId") Long notificationId, @AuthenticationPrincipal UserDetails userDetails) {
+        notificationService.deleteById(notificationId, userDetails.getUsername());
 
         return "redirect:/noti/completed";
     }

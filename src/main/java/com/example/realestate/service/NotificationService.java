@@ -27,7 +27,7 @@ public class NotificationService {
 
     //알림 생성
     public void createExpirationNotification(String memberLoginId, Long roomId, LocalDate expirationDate) {
-            Member member = memberService.findByLoginId(memberLoginId);
+            Member member = findMember(memberLoginId);
             Room room = roomRepository.findById(roomId).orElse(null);
 
             for(Integer month : NOTIFICATION_MONTHS) {
@@ -39,11 +39,12 @@ public class NotificationService {
             }
     }
 
-    //회원이 오늘 가지고 있는 알림 반환
+    //회원이 오늘이전에 가지고 있는 알림 반환(알림되지 않은 항목)
     @Transactional
     public List<NotificationDto> findTodayNotifications(String memberLoginId) {
-        Member member = memberService.findByLoginId(memberLoginId);
-        List<Notification> notifications = notificationRepository.findAllByMemberIdAndAdvertisedFalseAndAdvertisedDate(member.getId(),LocalDate.now());
+        List<Notification> notifications = notificationRepository.findAllByMemberIdAndAdvertisedFalseAndAdvertisedDateLessThanEqual(
+                findMember(memberLoginId).getId(),
+                LocalDate.now());
 
         return notifications.stream()
                 .filter(notification -> !notification.isAdvertised())
@@ -59,8 +60,7 @@ public class NotificationService {
 
     //알림 완료된 알림 목록 조회
     public List<NotificationDto> findAdvertised(String memberLoginId){
-        Member member = memberService.findByLoginId(memberLoginId);
-        List<Notification> notifications = notificationRepository.findAllByMemberIdAndAdvertisedTrue(member.getId());
+        List<Notification> notifications = notificationRepository.findAllByMemberIdAndAdvertisedTrue(findMember(memberLoginId).getId());
 
         return notifications.stream()
                 .map(NotificationDto::from)
@@ -73,7 +73,12 @@ public class NotificationService {
     }
 
     //알림 삭제
-    public void deleteById(Long id){
-        notificationRepository.deleteById(id);
+    public void deleteById(Long id, String loginId){
+        notificationRepository.deleteByIdAndMember(id,findMember(loginId));
+    }
+
+    //회원 찾기
+    private Member findMember(String memberLoginId) {
+        return memberService.findByLoginId(memberLoginId);
     }
 }

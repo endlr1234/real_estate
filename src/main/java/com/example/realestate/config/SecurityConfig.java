@@ -1,6 +1,7 @@
 package com.example.realestate.config;
 
 import com.example.realestate.security.CustomLogoutHandler;
+import com.example.realestate.security.LoginFailureHandler;
 import com.example.realestate.security.LoginSuccessHandler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -14,6 +15,7 @@ public class SecurityConfig {
 
     private final LoginSuccessHandler loginSuccessHandler;
     private final CustomLogoutHandler customLogoutHandler;
+    private final LoginFailureHandler loginFailureHandler;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -28,7 +30,7 @@ public class SecurityConfig {
                                 "/images/**"
                         ).permitAll()
 
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/admin","/admin/**").hasRole("ADMIN")
 
                         .anyRequest().authenticated()
         ).formLogin(form -> form
@@ -37,7 +39,7 @@ public class SecurityConfig {
                 .usernameParameter("loginId")
                 .passwordParameter("password")
                 .successHandler(loginSuccessHandler)
-                .failureUrl("/member/login?error")
+                .failureHandler(loginFailureHandler)
                 .permitAll()
         ).logout(logout -> logout
                 .logoutUrl("/logout")

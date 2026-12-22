@@ -10,6 +10,8 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriUtils;
 
@@ -26,9 +28,9 @@ public class RoomFileController {
 
     //파일 리스트
     @GetMapping("/{roomId}/files")
-    public ResponseEntity<List<RoomFileDto>> fileList(@PathVariable("roomId") Long roomId){
+    public ResponseEntity<List<RoomFileDto>> fileList(@PathVariable("roomId") Long roomId, @AuthenticationPrincipal UserDetails userDetails) {
 
-        List<RoomFileDto> roomFileDtos = roomFileService.getRoomFiles(roomId).stream()
+        List<RoomFileDto> roomFileDtos = roomFileService.getRoomFiles(roomId, userDetails.getUsername()).stream()
                 .map(RoomFileDto::from)
                 .toList();
 
@@ -37,16 +39,19 @@ public class RoomFileController {
 
     //파일 업로드
     @PostMapping("/{roomId}/files")
-    public  ResponseEntity<Void> uploadFiles(@PathVariable("roomId") Long roomId, @ModelAttribute("roomFileUpload") RoomFileUploadDto roomFileUploadDto) {
-        roomFileService.uploadFile(roomId, roomFileUploadDto.getFiles());
+    public  ResponseEntity<Void> uploadFiles(@PathVariable("roomId") Long roomId,
+                                             @ModelAttribute("roomFileUpload") RoomFileUploadDto roomFileUploadDto,
+                                             @AuthenticationPrincipal UserDetails userDetails) {
+        roomFileService.uploadFile(roomId, roomFileUploadDto.getFiles(), userDetails.getUsername());
 
         return ResponseEntity.ok().build();
     }
 
     //파일 다운로드
     @GetMapping("/{fileId}/download")
-    public ResponseEntity<Resource> downloadFile(@PathVariable("fileId") Long fileId) throws MalformedURLException {
-        RoomFile roomFile = roomFileService.findById(fileId);
+    public ResponseEntity<Resource> downloadFile(@PathVariable("fileId") Long fileId,
+                                                 @AuthenticationPrincipal UserDetails userDetails) throws MalformedURLException {
+        RoomFile roomFile = roomFileService.findById(fileId, userDetails.getUsername());
 
         UrlResource urlResource = new UrlResource("file:" + roomFile.getFilePath());
 
@@ -57,9 +62,11 @@ public class RoomFileController {
     }
 
     @DeleteMapping("/{roomId}/files")
-    public ResponseEntity<Void> deleteFile(@PathVariable("roomId") Long roomId, @RequestBody RoomFileDeleteDto roomFileDeleteDto) {
+    public ResponseEntity<Void> deleteFile(@PathVariable("roomId") Long roomId,
+                                           @RequestBody RoomFileDeleteDto roomFileDeleteDto,
+                                           @AuthenticationPrincipal UserDetails userDetails) {
         for(Long fileId : roomFileDeleteDto.getFileIds()){
-            roomFileService.deleteById(fileId);
+            roomFileService.deleteById(fileId, userDetails.getUsername());
         }
 
         return ResponseEntity.ok().build();

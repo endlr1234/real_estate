@@ -342,7 +342,6 @@ roomLineView.addEventListener('click', async function (event) {
     const roomData = {
         number: roomBlock.dataset.number,
         lessors: lessors,
-        tenantId: roomBlock.dataset.tenantId || null,
 
         status: row.querySelector(
             '.field-status select'

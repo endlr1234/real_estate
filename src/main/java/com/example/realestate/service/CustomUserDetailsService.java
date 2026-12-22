@@ -1,6 +1,7 @@
 package com.example.realestate.service;
 
 import com.example.realestate.entity.Member;
+import com.example.realestate.entity.MemberStatus;
 import com.example.realestate.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.User;
@@ -24,6 +25,7 @@ public class CustomUserDetailsService implements UserDetailsService {
             return User.withUsername(member.getLoginId())
                     .password(member.getPassword())
                     .roles(member.getMemberRole().name())
+                    .disabled(member.getMemberStatus() != MemberStatus.APPROVED)
                     .build();
     }
 }

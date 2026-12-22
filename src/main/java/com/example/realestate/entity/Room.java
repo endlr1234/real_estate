@@ -1,5 +1,6 @@
 package com.example.realestate.entity;
 
+import com.example.realestate.entity.file.RoomFile;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -48,6 +49,12 @@ public class Room extends BaseEntity{
     @OneToMany(mappedBy = "room",cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<Lessor> lessors =  new ArrayList<>();// 소유주
 
+    @OneToMany(mappedBy = "room", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<Notification> notifications =  new ArrayList<>();//알림
+
+    @OneToMany(mappedBy = "room", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<RoomFile> roomFiles =  new ArrayList<>();
+
     @Builder
     public Room(String number, Person tenant, Building building) {
         this.number = number;
@@ -70,14 +77,30 @@ public class Room extends BaseEntity{
                        Long maximumSecuredAmount,
                        Long unsubstantiatedAmount,
                        MaxAmountRatio maxAmountRatio) {
-        this.tenant = tenant;
+        if (tenant != null) {
+            this.tenant = tenant;
+        }
         this.status = status;
         this.text = text;
         this.advertised = advertised;
-        this.contractDate = contractDate;
-        this.expirationDate = expirationDate;
-        this.maximumSecuredAmount = maximumSecuredAmount;
-        this.unsubstantiatedAmount = unsubstantiatedAmount;
-        this.maxAmountRatio = maxAmountRatio;
+        if (contractDate != null) {
+            this.contractDate = contractDate;
+        }
+
+        if (expirationDate != null) {
+            this.expirationDate = expirationDate;
+        }
+
+        if (maximumSecuredAmount != null) {
+            this.maximumSecuredAmount = maximumSecuredAmount;
+        }
+
+        if (unsubstantiatedAmount != null) {
+            this.unsubstantiatedAmount = unsubstantiatedAmount;
+        }
+
+        if (maxAmountRatio != null) {
+            this.maxAmountRatio = maxAmountRatio;
+        }
     }
 }

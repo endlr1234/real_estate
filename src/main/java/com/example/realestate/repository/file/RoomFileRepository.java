@@ -1,5 +1,6 @@
 package com.example.realestate.repository.file;
 
+import com.example.realestate.entity.Member;
 import com.example.realestate.entity.file.RoomFile;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -10,9 +11,9 @@ public interface RoomFileRepository extends JpaRepository<RoomFile, Long> {
 
     RoomFile save(RoomFile roomFile);
 
-    Optional<RoomFile> findById(Long id);
+    Optional<RoomFile> findByIdAndRoom_Building_Member(Long id, Member member);
 
-    List<RoomFile> findAllByRoomId(Long roomId);
+    List<RoomFile> findAllByRoomIdAndRoom_Building_Member(Long roomId, Member member);
 
     void deleteById(Long fileId);
 
