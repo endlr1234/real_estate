@@ -20,64 +20,212 @@
         <form id="roomDetailForm">
             <input id="roomId" type="hidden"/>
             <div class="mb-3">
-                <label class="form-label">호실 번호
+                <div class="d-flex align-items-center gap-2 mb-1">
+
+                    <label class="form-label mb-0" for="roomNumber">
+                        호실 번호
+                    </label>
+
                     <input class="form-check-input mt-0 field-advertisement"
                            id="roomAdvertised"
-                           type="checkbox"
-                           style="position: relative; top: 3px; margin-left: 8px;">
+                           type="checkbox">
 
                     <label class="form-check-label mb-0"
-                           for="roomAdvertised"
-                           style="position: relative; margin-left: 3px;">
+                           for="roomAdvertised">
                         광고
                     </label>
-                </label>
+
+                </div>
 
                 <input class="form-control" id="roomNumber" type="text" readonly />
             </div>
 
             <!-- 소유자 -->
             <div class="mb-3">
-                <label class="form-label">소유자</label>
-                <input class="form-control"
-                       id="roomLessorName"
-                       placeholder="소유자 이름"
-                       type="text"/>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <label class="form-label mb-0">소유자</label>
 
-                <input class="form-control"
-                       id="roomLessorPhone"
-                       placeholder="전화번호"
-                       type="text"/>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-primary"
+                            id="addLessor">
+                        + 소유자 추가
+                    </button>
+                </div>
+
+                <div id="lessorContainer">
+
+                    <!-- 기본 소유자 입력란 -->
+                    <div class="lessor-row row g-2 mb-2 align-items-center"
+                         data-lessor-id="">
+
+                        <!-- 성별 -->
+                        <div class="col-2">
+                            <select class="form-select" name="lessors[0].gender">
+                                <option value="">성별</option>
+                                <option value="MALE">남성</option>
+                                <option value="FEMALE">여성</option>
+                            </select>
+                        </div>
+
+                        <!-- 이름 -->
+                        <div class="col-3">
+                            <input class="form-control"
+                                   name="lessors[0].name"
+                                   placeholder="이름"
+                                   type="text">
+                        </div>
+
+                        <!-- 통신사 -->
+                        <div class="col-2">
+                            <select class="form-select" name="lessors[0].carrier">
+                                <option value="">통신사</option>
+                                <option value="SKT">SKT</option>
+                                <option value="KT">KT</option>
+                                <option value="LGU">LG U+</option>
+                                <option value="OTHER">기타</option>
+                            </select>
+                        </div>
+
+                        <!-- 전화번호 -->
+                        <div class="col-4">
+                            <input class="form-control"
+                                   name="lessors[0].phone"
+                                   placeholder="전화번호"
+                                   type="tel">
+                        </div>
+
+                        <!-- 삭제 -->
+                        <div class="col-1">
+                            <button type="button"
+                                    class="btn btn-outline-danger w-100 remove-lessor">
+                                ×
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+
+                <div class="col-2">
+                    <label class="form-label">계약 상태</label>
+                    <select class="form-select" id="roomStatus">
+                        <option value="NONE">없음</option>
+                        <option value="SALE">매매</option>
+                        <option value="JEONSE">전세</option>
+                        <option value="MONTHLY_RENT">월세</option>
+                    </select>
+                </div>
+
+                <div class="col-5">
+                    <label for="contractDate" class="form-label">계약일</label>
+                    <input type="date"
+                           id="contractDate"
+                           name="contractDate"
+                           class="form-control">
+                </div>
+
+                <div class="col-5">
+                    <label for="expirationDate" class="form-label">만료일</label>
+                    <input type="date"
+                           id="expirationDate"
+                           name="expirationDate"
+                           class="form-control">
+                </div>
+
+            </div>
+
+            <!-- 채권최고액 정보 -->
+            <div class="row g-2 mb-3 align-items-end">
+
+                <!-- 채권최고액 -->
+                <div class="col-5">
+                    <label for="maximumSecuredAmount" class="form-label">
+                        채권최고액
+                    </label>
+                    <input type="text"
+                           inputmode="numeric"
+                           id="maximumSecuredAmount"
+                           name="maximumSecuredAmount"
+                           class="form-control amount-input"
+                           placeholder="채권최고액 입력">
+                </div>
+
+                <!-- 채무비율 -->
+                <div class="col-2">
+                    <label for="maxAmountRatio" class="form-label">
+                        비율
+                    </label>
+                    <select class="form-select"
+                            id="maxAmountRatio"
+                            name="maxAmountRatio"
+                            style="font-size: 12px; height: 38px; padding-top: 6px; padding-bottom: 6px;">
+                        <option value="RATIO_120">120%</option>
+                        <option value="RATIO_130">130%</option>
+                        <option value="RATIO_140">140%</option>
+                        <option value="RATIO_150">150%</option>
+                    </select>
+                </div>
+
+                <!-- 실채무 -->
+                <div class="col-5">
+                    <label for="unsubstantiatedAmount" class="form-label">
+                        실채무액
+                    </label>
+                    <input type="text"
+                           id="unsubstantiatedAmount"
+                           name="unsubstantiatedAmount"
+                           class="form-control"
+                           placeholder="실채무액"
+                           readonly>
+                </div>
+
             </div>
 
             <!-- 임차인 -->
             <div class="mb-3">
                 <label class="form-label">임차인</label>
-                <div class="input-group">
-                    <input class="form-control" id="roomTenantName" placeholder="고객을 선택하세요" readonly="" type="text"/>
-                    <button class="btn btn-outline-primary" style="width: 100px;" onclick="openPersonSearch('tenant')" type="button">
-                        고객 선택
-                    </button>
+
+                <div class="row g-2 align-items-center tenant-row">
+
+                    <!-- 이름 -->
+                    <div class="col-4">
+                        <input class="form-control"
+                               id="roomTenantName"
+                               placeholder="고객 이름"
+                               readonly>
+                    </div>
+
+                    <!-- 전화번호 -->
+                    <div class="col-6">
+                        <input class="form-control"
+                               id="roomTenantPhone"
+                               placeholder="전화번호"
+                               readonly>
+                    </div>
+
+                    <!-- 고객 선택 -->
+                    <div class="col-1">
+                        <button class="btn btn-outline-primary w-100"
+                                onclick="openPersonSearch('tenant')"
+                                type="button">
+                            +
+                        </button>
+                    </div>
+
+                    <!-- 초기화 -->
+                    <div class="col-1">
+                        <button class="btn btn-outline-danger w-100"
+                                type="button"
+                                onclick="clearTenant()">
+                            ×
+                        </button>
+                    </div>
+
                 </div>
 
-                <div class="input-group">
-                    <input class="form-control" id="roomTenantPhone" placeholder="전화번호" readonly="" type="text"/>
-                    <button class="btn btn-outline-primary" style="width: 100px;" onclick="clearPerson('tenant')" type="button">
-                        비우기
-                    </button>
-                </div>
-
-                <input id="tenantId" type="hidden"/>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label">계약 상태</label>
-                <select class="form-select" id="roomStatus">
-                    <option value="NONE">없음</option>
-                    <option value="SALE">매매</option>
-                    <option value="JEONSE">전세</option>
-                    <option value="MONTHLY_RENT">월세</option>
-                </select>
+                <input id="tenantId" type="hidden">
             </div>
 
             <div class="mb-3">

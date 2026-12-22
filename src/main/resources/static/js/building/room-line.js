@@ -1,17 +1,14 @@
-
 // 호실 라인별 펼쳐보기
 const roomGrid = document.getElementById('roomGrid');
 const roomLineView = document.getElementById('roomLineView');
 
 const lineButtons = document.querySelectorAll('.room-line-btn');
-let currentLineNumber = null;
-
 const showAllRoomsButton = document.getElementById('showAllRooms');
 
+let currentLineNumber = null;
 
 // 호실 상태 표시
 function getRoomStatusText(status) {
-
     switch (status) {
         case 'NONE':
             return '없음';
@@ -26,12 +23,75 @@ function getRoomStatusText(status) {
     }
 }
 
+// 소유자 입력 행 생성
+function addLineLessor(container, lessor = {}) {
+    const row = document.createElement('div');
+    row.className = 'line-lessor-row';
+
+    row.dataset.lessorId = lessor.id ?? '';
+    row.dataset.mobile = lessor.mobile ?? '';
+
+    // 성별 선택
+    const genderSelect = document.createElement('select');
+    genderSelect.className = 'form-select form-select-sm lessor-gender';
+
+    genderSelect.innerHTML = `
+        <option value="">성별</option>
+        <option value="MALE">남성</option>
+        <option value="FEMALE">여성</option>
+    `;
+
+    genderSelect.value = lessor.gender ?? '';
+
+    // 이름 입력
+    const nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.className = 'form-control form-control-sm lessor-name';
+    nameInput.placeholder = '이름';
+    nameInput.value = lessor.lessorName ?? '';
+
+   // 통신사 선택
+   const mobileSelect = document.createElement('select');
+   mobileSelect.className = 'form-select form-select-sm lessor-mobile';
+
+   mobileSelect.innerHTML = `
+       <option value="">통신사</option>
+       <option value="SKT">SKT</option>
+       <option value="KT">KT</option>
+       <option value="LGU">LG U+</option>
+       <option value="OTHER">기타</option>
+   `;
+
+   mobileSelect.value = lessor.mobile ?? '';
+
+    // 전화번호 입력
+    const phoneInput = document.createElement('input');
+    phoneInput.type = 'text';
+    phoneInput.className = 'form-control form-control-sm lessor-phone';
+    phoneInput.placeholder = '전화번호';
+    phoneInput.value = lessor.lessorPhone ?? '';
+
+    // 삭제 버튼
+    const removeButton = document.createElement('button');
+    removeButton.type = 'button';
+    removeButton.className = 'btn btn-sm btn-outline-danger lessor-remove';
+    removeButton.textContent = '×';
+    removeButton.title = '소유자 삭제';
+
+    row.append(
+        genderSelect,
+        nameInput,
+        mobileSelect,
+        phoneInput,
+        removeButton
+    );
+
+    container.appendChild(row);
+}
 
 // 라인 버튼 클릭
 lineButtons.forEach(button => {
-
-    button.addEventListener('click', function () {
-
+    button.addEventListener('click', async function () {
         const lineNumber = this.dataset.line;
         currentLineNumber = lineNumber;
 
@@ -40,9 +100,8 @@ lineButtons.forEach(button => {
             roomGrid.querySelectorAll('.room-block')
         );
 
-        // 번호 마지막 자리가 선택한 라인인 호실만 필터링
+        // 선택한 라인에 해당하는 호실 필터링
         const filteredRooms = rooms.filter(room => {
-
             const number = room.dataset.number;
 
             return number &&
@@ -55,94 +114,184 @@ lineButtons.forEach(button => {
                    Number(a.dataset.number);
         });
 
-        // 기존 표시 초기화
         roomLineView.innerHTML = '';
 
-        // 선택한 호실 정보 생성
-        filteredRooms.forEach(room => {
+        try {
+            // 각 호실의 상세정보 가져오기
+            const roomDetails = await Promise.all(
+                filteredRooms.map(async room => {
+                    const response = await fetch(
+                        `/room/${room.dataset.roomId}/detail`
+                    );
 
-            const roomNumber = room.dataset.number;
-            const status = room.dataset.status || 'NONE';
-            const advertised = room.dataset.advertised === 'true';
-            const lessorName = room.dataset.lessorName || '';
-            const lessorPhone = room.dataset.lessorPhone || '';
-            const text = room.dataset.text || '';
+                    if (!response.ok) {
+                        throw new Error('호실 정보를 불러오지 못했습니다.');
+                    }
 
-            // 기존 호실 블록 복사
-            const roomBlock = room.cloneNode(true);
+                    return await response.json();
+                })
+            );
 
-            // 한 줄 영역
-            const row = document.createElement('div');
-            row.className = 'room-line-row';
+            // 호실별 화면 생성
+            filteredRooms.forEach((room, index) => {
+                const roomData = roomDetails[index];
 
-            // 오른쪽 정보 영역
-            const info = document.createElement('div');
-            info.className = 'room-line-info';
+                const status = roomData.status || 'NONE';
+                const advertised = roomData.advertised === true;
+                const text = roomData.text ?? '';
+                const lessors = roomData.lessors ?? [];
 
-            info.innerHTML = `
-                <div class="room-line-field field-status">
-                    <small>상태</small>
-                    <select class="form-select form-select-sm">
-                        <option value="NONE" ${status === 'NONE' ? 'selected' : ''}>없음</option>
-                        <option value="SALE" ${status === 'SALE' ? 'selected' : ''}>매매</option>
-                        <option value="JEONSE" ${status === 'JEONSE' ? 'selected' : ''}>전세</option>
-                        <option value="MONTHLY_RENT" ${status === 'MONTHLY_RENT' ? 'selected' : ''}>월세</option>
-                    </select>
-                </div>
+                // 기존 호실 블록 복사
+                const roomBlock = room.cloneNode(true);
 
-                <div class="room-line-field field-advertisement">
-                    <small>광고</small>
-                    <input type="checkbox"
-                           class="form-check-input"
-                           ${advertised ? 'checked' : ''}>
-                </div>
+                // 한 줄 영역
+                const row = document.createElement('div');
+                row.className = 'room-line-row';
 
-                <div class="room-line-field field-owner">
-                    <small>소유자</small>
-                    <input type="text"
-                           class="form-control form-control-sm"
-                           value="${lessorName}">
-                </div>
+                // 오른쪽 정보 영역
+                const info = document.createElement('div');
+                info.className = 'room-line-info';
 
-                <div class="room-line-field field-phone">
-                    <small>번호</small>
-                    <input type="text"
-                           class="form-control form-control-sm"
-                           value="${lessorPhone}">
-                </div>
+                info.innerHTML = `
+                    <div class="room-line-field field-status">
+                        <small>상태</small>
+                        <select class="form-select form-select-sm">
+                            <option value="NONE">없음</option>
+                            <option value="SALE">매매</option>
+                            <option value="JEONSE">전세</option>
+                            <option value="MONTHLY_RENT">월세</option>
+                        </select>
+                    </div>
 
-                <div class="room-line-field field-memo">
-                    <small>메모</small>
-                    <input type="text"
-                           class="form-control form-control-sm"
-                           value="${text}">
-                </div>
+                    <div class="room-line-field field-advertisement">
+                        <small>광고</small>
+                        <input type="checkbox" class="form-check-input">
+                    </div>
 
-                <div class="room-line-field field-save">
-                    <button type="button" class="btn btn-outline-primary">
-                        저장
-                    </button>
-                </div>
-            `;
+                    <div class="room-line-field field-owner">
+                        <button type="button"
+                                class="btn btn-sm btn-outline-secondary add-line-lessor">
+                            소유자
+                        </button>
+                        <div class="line-lessor-list"></div>
+                    </div>
 
-            row.appendChild(roomBlock);
-            row.appendChild(info);
+                    <div class="room-line-field field-memo">
+                        <button type="button"
+                                class="btn btn-sm btn-outline-secondary memo-toggle">
+                            메모
+                        </button>
 
-            roomLineView.appendChild(row);
-        });
+                        <textarea class="form-control form-control-sm line-memo"
+                                  rows="1"
+                                  placeholder="메모 입력"></textarea>
+                    </div>
 
-        // 기존 그리드 숨기기
-        roomGrid.classList.add('d-none');
+                    <div class="room-line-field field-save">
+                        <button type="button" class="btn btn-outline-primary">
+                            저장
+                        </button>
+                    </div>
+                `;
 
-        // 선택한 라인 표시
-        roomLineView.classList.remove('d-none');
+                // 상태 선택값 설정
+                info.querySelector('.field-status select').value = status;
+
+                // 광고 체크박스 설정
+                info.querySelector('.field-advertisement input').checked =
+                    advertised;
+
+                // 메모 설정
+                const memoInput = info.querySelector('.line-memo');
+                memoInput.value = text;
+
+                // 메모 툴팁 생성
+                const memoTooltip = document.createElement('div');
+                memoTooltip.className = 'line-memo-tooltip';
+
+                info.querySelector('.field-memo').appendChild(memoTooltip);
+
+                // 메모에 마우스를 올리면 전체 내용 표시
+                memoInput.addEventListener('mouseenter', function () {
+                    if (!this.value.trim()) return;
+
+                    memoTooltip.textContent = this.value;
+                    memoTooltip.classList.add('show');
+                });
+
+                // 마우스를 빼면 툴팁 숨김
+                memoInput.addEventListener('mouseleave', function () {
+                    memoTooltip.classList.remove('show');
+                });
+
+                // 메모 입력 내용 변경 시 툴팁 내용 갱신
+                memoInput.addEventListener('input', function () {
+                    memoTooltip.textContent = this.value;
+                });
+
+                // 소유자 목록 생성
+                const lessorContainer = info.querySelector(
+                    '.line-lessor-list'
+                );
+
+                lessors.forEach(lessor => {
+                    addLineLessor(lessorContainer, lessor);
+                });
+
+                row.appendChild(roomBlock);
+                row.appendChild(info);
+
+                roomLineView.appendChild(row);
+            });
+
+            roomGrid.classList.add('d-none');
+            roomLineView.classList.remove('d-none');
+
+        } catch (error) {
+            alert(error.message);
+        }
     });
 });
 
+// 소유자 추가 및 삭제
+roomLineView.addEventListener('click', function (event) {
+
+    // 소유자 추가
+    const addButton = event.target.closest('.add-line-lessor');
+
+    if (addButton) {
+        const container = addButton
+            .closest('.field-owner')
+            .querySelector('.line-lessor-list');
+
+        addLineLessor(container);
+        return;
+    }
+
+    // 소유자 삭제
+    const removeButton = event.target.closest('.lessor-remove');
+
+    if (removeButton) {
+        removeButton.closest('.line-lessor-row').remove();
+    }
+
+    // 메모 확장 및 축소
+    const memoButton = event.target.closest('.memo-toggle');
+
+    if (memoButton) {
+        const memoField = memoButton.closest('.field-memo');
+        const memoInput = memoField.querySelector('.line-memo');
+
+        const isExpanded = memoField.classList.toggle('expanded');
+
+        memoInput.rows = isExpanded ? 5 : 1;
+
+        return;
+    }
+});
 
 // 전체 호실 버튼
 showAllRoomsButton.addEventListener('click', function () {
-
     currentLineNumber = null;
 
     roomLineView.innerHTML = '';
@@ -150,65 +299,111 @@ showAllRoomsButton.addEventListener('click', function () {
     roomGrid.classList.remove('d-none');
 });
 
-// 라인 화면 호실 저장 버튼
+// 라인 화면 호실 저장
 roomLineView.addEventListener('click', async function (event) {
-
     const saveButton = event.target.closest('.field-save button');
 
     if (!saveButton) return;
 
-    const isAdvertisementAutoSave = saveButton?.dataset.autoSave === 'true';
-    if (saveButton) saveButton.dataset.autoSave = 'false';
+    const isAdvertisementAutoSave =
+        saveButton.dataset.autoSave === 'true';
+
+    saveButton.dataset.autoSave = 'false';
 
     const row = saveButton.closest('.room-line-row');
     const roomBlock = row.querySelector('.room-block');
     const roomId = roomBlock.dataset.roomId;
 
+    // 소유자 목록 수집
+    const lessors = Array.from(
+        row.querySelectorAll('.line-lessor-row')
+    ).map(lessorRow => {
+        return {
+            id: lessorRow.dataset.lessorId
+                ? Number(lessorRow.dataset.lessorId)
+                : null,
+
+            lessorName: lessorRow.querySelector('.lessor-name').value.trim(),
+
+            lessorPhone: lessorRow.querySelector('.lessor-phone').value.trim(),
+
+            gender: lessorRow.querySelector('.lessor-gender').value || null,
+
+            mobile: lessorRow.querySelector('.lessor-mobile').value || null
+        };
+    }).filter(lessor =>
+        lessor.lessorName ||
+        lessor.lessorPhone ||
+        lessor.gender ||
+        lessor.mobile
+    );
+
+    // 호실 데이터 구성
     const roomData = {
         number: roomBlock.dataset.number,
-        lessorName: row.querySelector('.field-owner input').value,
-        lessorPhone: row.querySelector('.field-phone input').value,
+        lessors: lessors,
         tenantId: roomBlock.dataset.tenantId || null,
-        status: row.querySelector('.field-status select').value,
-        advertised: row.querySelector('.field-advertisement input').checked,
-        text: row.querySelector('.field-memo input').value
+
+        status: row.querySelector(
+            '.field-status select'
+        ).value,
+
+        advertised: row.querySelector(
+            '.field-advertisement input'
+        ).checked,
+
+        text: row.querySelector(
+            '.field-memo textarea'
+        ).value
     };
 
     try {
-
         saveButton.disabled = true;
 
+        // 서버에 저장
         const updatedRoom = await saveRoom(roomId, roomData);
 
-        // 기존 호실 블록 데이터 갱신
+        // 원본 호실 블록과 현재 라인 화면의 호실 블록 갱신
         const originalRoom = roomGrid.querySelector(
             `.room-block[data-room-id="${roomId}"]`
         );
 
-        if (originalRoom) {
+        const blocksToUpdate = [...new Set(
+            [originalRoom, roomBlock].filter(Boolean)
+        )];
 
-            originalRoom.dataset.status = updatedRoom.status;
-            originalRoom.dataset.advertised = updatedRoom.advertised;
-            originalRoom.dataset.number = updatedRoom.number;
-            originalRoom.dataset.lessorName = updatedRoom.lessorName;
-            originalRoom.dataset.lessorPhone = updatedRoom.lessorPhone;
-            originalRoom.dataset.text = updatedRoom.text;
+        blocksToUpdate.forEach(block => {
+            block.dataset.status = updatedRoom.status;
+            block.dataset.advertised = updatedRoom.advertised;
+            block.dataset.number = updatedRoom.number;
+
+            const firstLessor = updatedRoom.lessors?.[0];
+
+            block.dataset.lessorName =
+                firstLessor?.lessorName ?? '';
+
+            block.dataset.lessorPhone =
+                firstLessor?.lessorPhone ?? '';
+
+            block.dataset.text = updatedRoom.text ?? '';
 
             // 광고 표시 갱신
-            let indicator = originalRoom.querySelector('.advertisement-indicator');
+            let indicator = block.querySelector(
+                '.advertisement-indicator'
+            );
 
             if (updatedRoom.advertised) {
                 if (!indicator) {
                     indicator = document.createElement('span');
                     indicator.className = 'advertisement-indicator';
-                    originalRoom.appendChild(indicator);
+                    block.appendChild(indicator);
                 }
             } else {
                 indicator?.remove();
             }
 
             // 호실 블록 상태 색상 갱신
-            originalRoom.classList.remove(
+            block.classList.remove(
                 'room-none',
                 'room-sale',
                 'room-jeonse',
@@ -222,19 +417,15 @@ roomLineView.addEventListener('click', async function (event) {
                 MONTHLY_RENT: 'room-monthly_rent'
             };
 
-            originalRoom.classList.add(statusClass[updatedRoom.status]);
-        }
+            if (statusClass[updatedRoom.status]) {
+                block.classList.add(statusClass[updatedRoom.status]);
+            }
+        });
 
+        // 저장 완료 메시지
         if (!isAdvertisementAutoSave) {
             alert('저장되었습니다.');
         }
-
-        // 현재 라인 화면 갱신
-        const lineButton = document.querySelector(
-            `.room-line-btn[data-line="${currentLineNumber}"]`
-        );
-
-        lineButton?.click();
 
     } catch (error) {
         alert(error.message);
@@ -246,13 +437,17 @@ roomLineView.addEventListener('click', async function (event) {
 
 // 광고 체크박스 변경 시 자동 저장
 roomLineView.addEventListener('change', function (event) {
-
-    if (!event.target.matches('.field-advertisement input[type="checkbox"]')) {
+    if (!event.target.matches(
+        '.field-advertisement input[type="checkbox"]'
+    )) {
         return;
     }
 
     const row = event.target.closest('.room-line-row');
-    const saveButton = row.querySelector('.field-save button');
+
+    const saveButton = row.querySelector(
+        '.field-save button'
+    );
 
     saveButton.dataset.autoSave = 'true';
     saveButton.click();

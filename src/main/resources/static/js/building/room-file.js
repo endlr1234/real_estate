@@ -110,15 +110,22 @@ function renderRoomFiles(files) {
         fileSize.className = 'text-muted';
         fileSize.textContent = formatFileSize(file.fileSize);
 
-        const uploadDate = document.createElement('small');
+       const uploadDate = document.createElement('small');
 
-        uploadDate.className = 'text-muted d-block';
-        uploadDate.textContent =
-            file.uploadDate
-                ? new Date(file.uploadDate).toLocaleString('ko-KR')
-                : '';
+       uploadDate.className = 'text-muted';
+       uploadDate.textContent =
+           file.createdAt
+               ? new Date(file.createdAt).toLocaleString('ko-KR')
+               : '';
 
-        info.append(fileName, fileSize, uploadDate);
+       // 파일 크기와 업로드 날짜를 가로로 배치
+       const fileMeta = document.createElement('div');
+
+       fileMeta.className = 'd-flex align-items-center gap-3';
+       fileMeta.append(fileSize, uploadDate);
+
+       // 파일 이름은 첫 번째 줄, 크기와 날짜는 두 번째 줄
+       info.append(fileName, fileMeta);
 
         leftArea.append(checkbox, info);
 

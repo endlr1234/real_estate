@@ -1,9 +1,9 @@
 package com.example.realestate.service;
 
+import com.example.realestate.dto.LessorDto;
 import com.example.realestate.dto.RoomDto;
-import com.example.realestate.entity.Building;
-import com.example.realestate.entity.Person;
-import com.example.realestate.entity.Room;
+import com.example.realestate.entity.*;
+import com.example.realestate.repository.LessorRepository;
 import com.example.realestate.repository.PersonRepository;
 import com.example.realestate.repository.RoomRepository;
 import lombok.RequiredArgsConstructor;
@@ -11,6 +11,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
@@ -24,6 +26,8 @@ public class RoomService {
 
     private final RoomRepository roomRepository;
     private final PersonRepository personRepository;
+    private final NotificationService notificationService;
+    private final LessorRepository lessorRepository;
 
     //빌딩의 층수와 호실정보로 룸생성
     public void createRoom(Building building) {
@@ -39,31 +43,45 @@ public class RoomService {
 
     //룸 정보 수정
     @Transactional
-    public Map<String, Object> updateRoom(Long id, RoomDto roomDto){
-        Room findRoom = roomRepository.findById(id).orElseThrow();
+    public Map<String, Object> updateRoom(Long roomId,String memberLoginId, RoomDto roomDto){
+        Room findRoom = roomRepository.findById(roomId).orElseThrow();
 
         Person tenant = roomDto.getTenantId() != null
                 ? personRepository.findById(roomDto.getTenantId()).orElseThrow()
                 : null;
 
-        if (!Objects.equals(findRoom.getText(), roomDto.getText()) && !roomDto.getText().equals("")) {
-            String getText = roomDto.getText();
-            getText = getText+" "+LocalDate.now().toString();
-            roomDto.setText(getText);
+        //메모내용 변경시 날짜값 입력
+        insertMemoDateTime(roomDto, findRoom);
+
+        //알림 생성
+        if(findRoom.getExpirationDate() != roomDto.getExpirationDate()){
+            notificationService.deleteAllByRoomId(roomId);
+            notificationService.createExpirationNotification(memberLoginId, roomId, roomDto.getExpirationDate());
+        }
+
+        lessorUpdate(roomDto, findRoom);
+
+        Long unsubstantiatedAmount = null;
+
+        if(roomDto.getMaximumSecuredAmount() != null){
+            unsubstantiatedAmount = calUnsubstantiatedAmount(roomDto.getMaximumSecuredAmount(),roomDto.getMaxAmountRatio());
         }
 
         findRoom.update(
-                roomDto.getLessorName(),
-                roomDto.getLessorPhone(),
                 tenant,
                 roomDto.getStatus(),
                 roomDto.getText(),
-                roomDto.isAdvertised()
+                roomDto.isAdvertised(),
+                roomDto.getContractDate(),
+                roomDto.getExpirationDate(),
+                roomDto.getMaximumSecuredAmount(),
+                unsubstantiatedAmount,
+                roomDto.getMaxAmountRatio()
         );
 
         log.info("호실 정보 수정 완료 roomId = {}, roomNumber = {}", findRoom.getId(), findRoom.getNumber());
 
-        return createUpdateRoomReponse(findRoom, tenant);
+        return createUpdateRoomResponse(findRoom, tenant);
     }
 
     //빌딩에 포함된 룸 전체 불러오기
@@ -76,18 +94,77 @@ public class RoomService {
         return roomRepository.findById(id).orElse(null);
     }
 
+    //메모 변경시 날짜값 입력
+    private void insertMemoDateTime(RoomDto roomDto, Room findRoom) {
+        if (!Objects.equals(findRoom.getText(), roomDto.getText()) && !roomDto.getText().equals("")) {
+            String getText = roomDto.getText();
+            getText = getText+" "+LocalDate.now().toString();
+            roomDto.setText(getText);
+        }
+    }
+
+    //실채무값 계산
+    private Long calUnsubstantiatedAmount(Long maximumSecuredAmount, MaxAmountRatio maxAmountRatio){
+        BigDecimal ratio = BigDecimal.valueOf(maxAmountRatio.getValue()).divide(BigDecimal.valueOf(100));
+        BigDecimal actualDebt = BigDecimal.valueOf(maximumSecuredAmount).divide(ratio, 0, RoundingMode.HALF_UP);
+        return actualDebt.longValue();
+    }
+
     //룸 업데이트 응답
-    private static Map<String, Object> createUpdateRoomReponse(Room findRoom, Person tenant) {
+    private Map<String, Object> createUpdateRoomResponse(Room findRoom, Person tenant) {
         Map<String, Object> result = new HashMap<>();
         result.put("id", findRoom.getId());
         result.put("number", findRoom.getNumber());
         result.put("status", findRoom.getStatus());
-        result.put("lessorName", findRoom.getLessorName());
-        result.put("lessorPhone", findRoom.getLessorPhone());
         result.put("tenantName", tenant != null ? tenant.getName() : "없음");
         result.put("tenantId", tenant != null ? tenant.getId() : null);
         result.put("text", findRoom.getText());
         result.put("advertised", findRoom.isAdvertised());
+        result.put("lessors", findRoom.getLessors().stream()
+                .map(LessorDto::from)
+                .toList());
+        result.put("contractDate", findRoom.getContractDate());
+        result.put("expirationDate", findRoom.getExpirationDate());
+        result.put("maximumSecuredAmount", findRoom.getMaximumSecuredAmount());
+        result.put("maxAmountRatio", findRoom.getMaxAmountRatio());
+        result.put("unsubstantiatedAmount", findRoom.getUnsubstantiatedAmount());
         return result;
+    }
+
+    //소유자 업데이트
+    private void lessorUpdate(RoomDto roomDto, Room findRoom) {
+        List<Lessor> lessors = findRoom.getLessors();
+        List<LessorDto> lessorDtos = roomDto.getLessors();
+
+        lessors.removeIf(lessor ->
+                lessorDtos.stream().noneMatch(lessorDto ->
+                        Objects.equals(lessor.getId(), lessorDto.getId())
+                )
+        );
+
+        for (LessorDto lessorDto : lessorDtos) {
+            if(lessorDto.getId() != null){
+                Lessor lessor = lessors.stream()
+                        .filter(l -> Objects.equals(l.getId(), lessorDto.getId()))
+                        .findFirst()
+                        .orElse(null);
+
+                lessor.update(
+                        lessorDto.getLessorName(),
+                        lessorDto.getLessorPhone(),
+                        lessorDto.getGender(),
+                        lessorDto.getMobile()
+                );
+            } else {
+                Lessor newLessor = Lessor.builder()
+                        .lessorName(lessorDto.getLessorName())
+                        .lessorPhone(lessorDto.getLessorPhone())
+                        .gender(lessorDto.getGender())
+                        .mobile(lessorDto.getMobile())
+                        .room(findRoom)
+                        .build();
+                lessorRepository.save(newLessor);
+            }
+        }
     }
 }

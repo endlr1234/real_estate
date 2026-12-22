@@ -1,6 +1,7 @@
 package com.example.realestate.dto;
 
 import com.example.realestate.entity.Member;
+import jakarta.persistence.Column;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
@@ -14,6 +15,7 @@ public class MemberDto {
     private Long id;
 
     @NotBlank
+    @Column(unique = true)
     private String loginId; //로그인 아이디
 
     @NotBlank
@@ -25,9 +27,11 @@ public class MemberDto {
     @NotBlank
     private String name; //가입자 이름
 
+    @Column(unique = true)
     private String email; //이메일
 
     @NotBlank
+    @Column(unique = true)
     private String phone; //핸드폰번호
 
     public static MemberDto from(Member member) {

@@ -87,6 +87,12 @@
         <a class="btn bg-light text-dark btn-sm border-0 px-3 py-2" th:href="@{/person}">
             고객 관리
         </a>
+
+        <!-- 알림 목록 버튼 -->
+        <a class="btn bg-light text-dark btn-sm border-0 px-3 py-2"
+           th:href="@{/noti/completed}">
+            알림 목록
+        </a>
     </div>
 
     <!-- 호실 현황 -->
@@ -147,9 +153,11 @@
                    th:classappend="${room.status.name() == 'NONE' ? ' room-none'
                     : room.status.name() == 'SALE' ? ' room-sale'
                     : room.status.name() == 'JEONSE' ? ' room-jeonse'
-                    :' room-monthly_rent'}"
-                   th:data-lessor-name="${room.lessorName}"
-                   th:data-lessor-phone="${room.lessorPhone}"
+                    :' room-monthly_rent'} +
+                    ${room.maxAmountRatio.name() == 'RATIO_120' ? ' room-ratio-120'
+                    : room.maxAmountRatio.name() == 'RATIO_130' ? ' room-ratio-130'
+                    : room.maxAmountRatio.name() == 'RATIO_140' ? ' room-ratio-140'
+                    : ' room-ratio-150'}"
                    th:data-text="${room.text}"
                    th:data-number="${room.number}"
                    th:data-room-id="${room.id}"
@@ -157,7 +165,13 @@
                    th:data-tenant="${room.tenantName}"
                    th:data-tenant-id="${room.tenantId}"
                    th:each="room : ${buildingRoom.rooms}"
-                   th:data-advertised="${room.advertised}">
+                   th:data-advertised="${room.advertised}"
+                   th:data-lessors="${room.lessors}"
+                   th:data-contract-date="${room.contractDate}"
+                   th:data-expiration-date="${room.expirationDate}"
+                   th:data-maximum-secured-amount="${room.maximumSecuredAmount}"
+                   th:data-unsubstantiated-amount="${room.unsubstantiatedAmount}"
+                   th:data-max-amount-ratio="${room.maxAmountRatio}">
 
                     <strong th:text="${room.number}">501</strong>
 
@@ -184,99 +198,7 @@
 <div th:replace="~{building/fragments/person-search-modal :: personSearchModal}"></div>
 <div th:replace="~{building/fragments/person-create-modal :: personCreateModal}"></div>
 <div th:replace="~{building/fragments/room-file-modal :: roomFileModal}"></div>
-
-<!-- 오른쪽 호실 상세정보 패널 -->
-<div aria-labelledby="roomDetailTitle" class="offcanvas offcanvas-end" id="roomDetailPanel" tabindex="-1"
-     th:fragment="roomDetailPanel">
-    <div class="offcanvas-header">
-        <h5 class="offcanvas-title fw-bold" id="roomDetailTitle">
-            호실 상세정보
-        </h5>
-
-        <button class="btn-close" data-bs-dismiss="offcanvas" type="button">
-
-        </button>
-    </div>
-
-    <div class="offcanvas-body">
-        <form id="roomDetailForm">
-            <input id="roomId" type="hidden"/>
-            <div class="mb-3">
-                <label class="form-label">호실 번호</label>
-                <input class="form-control" id="roomNumber" type="text"/>
-            </div>
-
-            <!-- 소유자 -->
-            <div class="mb-3">
-                <label class="form-label">소유자</label>
-                <div class="input-group">
-                    <input class="form-control" id="roomLessorName" placeholder="고객을 선택하세요" readonly="" type="text"/>
-                    <button class="btn btn-outline-primary" onclick="openPersonSearch('lessor')" type="button">
-                        고객 선택
-                    </button>
-                </div>
-
-                <input class="form-control mt-2" id="roomLessorPhone" placeholder="전화번호" readonly="" type="text"/>
-                <input id="lessorId" type="hidden"/>
-            </div>
-
-            <!-- 임차인 -->
-            <div class="mb-3">
-                <label class="form-label">임차인</label>
-                <div class="input-group">
-                    <input class="form-control" id="roomTenantName" placeholder="고객을 선택하세요" readonly="" type="text"/>
-                    <button class="btn btn-outline-primary" onclick="openPersonSearch('tenant')" type="button">
-                        고객 선택
-                    </button>
-                </div>
-                <input class="form-control mt-2" id="roomTenantPhone" placeholder="전화번호" readonly="" type="text"/>
-                <input id="tenantId" type="hidden"/>
-            </div>
-            <div class="mb-3">
-                <label class="form-label">계약 상태</label>
-                <select class="form-select" id="roomStatus">
-                    <option value="NONE">없음</option>
-                    <option value="SALE">매매</option>
-                    <option value="JEONSE">전세</option>
-                    <option value="MONTHLY_RENT">월세</option>
-                </select>
-            </div>
-            <div class="mb-3">
-                <label class="form-label">메모</label>
-                <textarea class="form-control" id="roomText" placeholder="호실 관련 메모를 입력하세요." rows="5">
-
-                </textarea>
-            </div>
-
-            <button class="btn btn-primary w-100" onclick="updateRoom()" type="button">
-                저장
-            </button>
-        </form>
-    </div>
-</div>
-
-<!-- 고객 검색 Modal
-<div aria-hidden="true" aria-labelledby="personSearchModalLabel" class="modal fade" id="personSearchModal" tabindex="-1"
-     th:fragment="personSearchModal">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title fw-bold" id="personSearchModalLabel">
-                    고객 선택
-                </h5>
-                <button class="btn-close" data-bs-dismiss="modal" type="button">
-
-                </button>
-            </div>
-            <div class="modal-body">
-                <div class="mb-3">
-                    <input class="form-control" id="personSearchInput" placeholder="고객 이름 검색" type="text"/>
-                </div>
-                <div id="personDtoList"></div>
-            </div>
-        </div>
-    </div>
-</div> -->
+<div th:replace="~{building/fragments/toast :: toastContainer}"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
 </script>
@@ -289,6 +211,7 @@
 <script src="/js/building/person-search.js" defer></script>
 <script src="/js/building/person-create.js" defer></script>
 <script src="/js/building/room-file.js" defer></script>
+<script src="/js/building/toast.js" defer></script>
 
 </body>
 </html>
