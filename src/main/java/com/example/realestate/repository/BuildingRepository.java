@@ -8,15 +8,13 @@ import java.util.List;
 import java.util.Optional;
 
 public interface BuildingRepository extends JpaRepository<Building, Long> {
-    public Building save(Building building);
+    Building save(Building building);
 
-    public Optional<Building> findById(Long buildingId);
+    Optional<Building> findByIdAndMember(Long buildingId, Member member);
 
-    public Optional<Building> findByIdAndMemberId(Long buildingId, Long memberId);
+    List<Building> findAllByMember(Member member);
 
-    public List<Building> findAllByMember(Member member);
-
-    public void deleteById(Long id);
+    void deleteByIdAndMember(Long id, Member member);
 
     boolean existsByMember(Member member);
 

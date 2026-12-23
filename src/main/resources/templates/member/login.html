@@ -29,16 +29,16 @@
             </p>
           </div>
 
-          <!-- 로그인 실패 메시지 -->
-          <div th:if="${param.error}"
-               class="alert alert-danger py-2 small">
-            아이디 또는 비밀번호가 올바르지 않습니다.
-          </div>
-
           <!-- 로그아웃 메시지 -->
           <div th:if="${param.logout}"
                class="alert alert-success py-2 small">
             로그아웃되었습니다.
+          </div>
+
+          <!--로그인 승인 대기 거절 메세지-->
+          <div th:if="${session.loginError != null}"
+               class="alert alert-danger py-2 small"
+               th:text="${session.loginError}">
           </div>
 
           <!-- 로그인 폼 -->

@@ -1,7 +1,11 @@
 package com.example.realestate.service;
 
+import com.example.realestate.dto.MemberDto;
+import com.example.realestate.dto.PersonDto;
+import com.example.realestate.entity.Member;
 import com.example.realestate.entity.Person;
 import com.example.realestate.repository.PersonRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -19,7 +23,27 @@ class PersonServiceTest {
     private PersonService personService;
 
     @Autowired
+    private MemberService memberService;
+
+    @Autowired
     private PersonRepository personRepository;
+
+    private static final String LOGIN_ID = "spring";
+
+    @BeforeEach
+    void beforeEach() {
+        Member member = Member.builder()
+                .loginId(LOGIN_ID)
+                .password("abc123")
+                .name("hello")
+                .email("hello@naver.com")
+                .phone("010-1234-5678")
+                .build();
+
+        MemberDto memberDto = MemberDto.from(member);
+
+        memberService.createMember(memberDto);
+    }
 
     @Test
     void 고객_등록() {
@@ -30,11 +54,13 @@ class PersonServiceTest {
                 .idNumber("123456-1234567")
                 .build();
 
+        PersonDto personDto = PersonDto.from(person);
+
         //when
-        Long personId = personService.createPerson(person);
+        Long personId = personService.createPerson(personDto, LOGIN_ID);
 
         //then
-        Person findPerson = personRepository.findById(personId).orElse(null);
+        Person findPerson = personService.findById(personId,LOGIN_ID);
         assertThat(personId).isEqualTo(findPerson.getId());
     }
 
@@ -47,11 +73,15 @@ class PersonServiceTest {
                 .idNumber("123456-1234567")
                 .build();
 
+        PersonDto personDto = PersonDto.from(person);
+
         Person person2 = Person.builder()
                 .name("고객2")
                 .phone("010-1234-1234")
                 .idNumber("123456-1234567")
                 .build();
+
+        PersonDto personDto2 = PersonDto.from(person);
 
         Person person3 = Person.builder()
                 .name("고객3")
@@ -59,13 +89,15 @@ class PersonServiceTest {
                 .idNumber("123456-1234567")
                 .build();
 
+        PersonDto personDto3 = PersonDto.from(person);
+
         //when
-        personService.createPerson(person);
-        personService.createPerson(person2);
-        personService.createPerson(person3);
+        Long personId = personService.createPerson(personDto, LOGIN_ID);
+        Long personId2 = personService.createPerson(personDto2, LOGIN_ID);
+        Long personId3 = personService.createPerson(personDto3, LOGIN_ID);
 
         //then
-        List<Person> findPersons = personRepository.findAll();
+        List<PersonDto> findPersons = personService.findAllByLoginId(LOGIN_ID);
         assertThat(findPersons.size()).isEqualTo(3);
     }
 
@@ -78,12 +110,14 @@ class PersonServiceTest {
                 .idNumber("123456-1234567")
                 .build();
 
+        PersonDto personDto = PersonDto.from(person);
+
         //when
-        Long personId = personService.createPerson(person);
-        personService.delete(personId);
+        Long personId = personService.createPerson(personDto, LOGIN_ID);
+        personService.delete(personId,LOGIN_ID);
 
         //then
-        Person findPerson = personRepository.findById(personId).orElse(null);
+        Person findPerson = personService.findById(personId,LOGIN_ID);
         assertThat(findPerson).isNull();
     }
 
@@ -96,13 +130,15 @@ class PersonServiceTest {
                 .idNumber("123456-1234567")
                 .build();
 
+        PersonDto personDto = PersonDto.from(person);
+
         //when
-        Long personId = personService.createPerson(person);
-        Person updatePerson = personRepository.findById(person.getId()).orElse(null);
+        Long personId = personService.createPerson(personDto, "spring");
+        Person updatePerson = personService.findById(person.getId(),LOGIN_ID);
         updatePerson.update("고객2", "010-4321-4321",null,null);
 
         //then
-        Person findPerson = personRepository.findById(personId).orElse(null);
+        Person findPerson = personService.findById(personId,LOGIN_ID);
         assertThat(findPerson.getId()).isEqualTo(personId);
         assertThat(findPerson.getName()).isEqualTo("고객2");
         assertThat(findPerson.getPhone()).isEqualTo("010-4321-4321");
@@ -119,11 +155,15 @@ class PersonServiceTest {
                 .idNumber("123456-1234567")
                 .build();
 
+        PersonDto personDto = PersonDto.from(person);
+
         Person person2 = Person.builder()
                 .name("고객2")
                 .phone("010-1234-1234")
                 .idNumber("123456-1234567")
                 .build();
+
+        PersonDto personDto2 = PersonDto.from(person);
 
         Person person3 = Person.builder()
                 .name("고객3")
@@ -131,16 +171,18 @@ class PersonServiceTest {
                 .idNumber("123456-1234567")
                 .build();
 
+        PersonDto personDto3 = PersonDto.from(person);
+
         //when
-        personService.createPerson(person);
-        personService.createPerson(person2);
-        personService.createPerson(person3);
+        Long personId = personService.createPerson(personDto, "spring");
+        Long personId2 = personService.createPerson(personDto2, "spring");
+        Long personId3 = personService.createPerson(personDto3, "spring");
 
         //then
-        assertThat(personService.findAllByNameContaining("고").size()).isEqualTo(3);
-        assertThat(personService.findAllByNameContaining("고객1").size()).isEqualTo(1);
-        assertThat(personService.findAllByNameContaining("고객4").size()).isEqualTo(0);
-        assertThat(personService.findAllByNameContaining("").size()).isEqualTo(3);
+        assertThat(personService.findAllByNameContaining("고",LOGIN_ID).size()).isEqualTo(3);
+        assertThat(personService.findAllByNameContaining("고객1",LOGIN_ID).size()).isEqualTo(1);
+        assertThat(personService.findAllByNameContaining("고객4",LOGIN_ID).size()).isEqualTo(0);
+        assertThat(personService.findAllByNameContaining("",LOGIN_ID).size()).isEqualTo(3);
     }
 
 

@@ -1,5 +1,6 @@
 package com.example.realestate.repository;
 
+import com.example.realestate.entity.Member;
 import com.example.realestate.entity.Notification;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -10,13 +11,11 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
 
     Notification save(Notification notification);
 
-    List<Notification> findAllByMemberId(Long userId);
+    List<Notification> findAllByMemberAndAdvertisedFalseAndAdvertisedDateLessThanEqual(Member member, LocalDate advertisedDate);
 
-    List<Notification> findAllByMemberIdAndAdvertisedFalseAndAdvertisedDate(Long memberId, LocalDate advertisedDate);
-
-    List<Notification> findAllByMemberIdAndAdvertisedTrue(Long memberId);
+    List<Notification> findAllByMemberAndAdvertisedTrue(Member member);
 
     void deleteAllByRoomId(Long roomId);
 
-    void deleteById(Long id);
+    void deleteByIdAndMember(Long id, Member member);
 }

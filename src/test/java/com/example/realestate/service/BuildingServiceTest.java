@@ -4,7 +4,7 @@ import com.example.realestate.dto.BuildingDto;
 import com.example.realestate.dto.MemberDto;
 import com.example.realestate.entity.Building;
 import com.example.realestate.entity.Member;
-import com.example.realestate.entity.MemberRole;
+import com.example.realestate.enums.MemberRole;
 import com.example.realestate.entity.Room;
 import com.example.realestate.repository.BuildingRepository;
 import com.example.realestate.repository.RoomRepository;
@@ -71,7 +71,7 @@ class BuildingServiceTest {
         BuildingDto buildingDto = BuildingDto.from(building);
 
         //when
-        Long findId = buildingService.createBuilding(buildingDto, findMember);
+        Long findId = buildingService.createBuilding(buildingDto, findMember.getLoginId());
 
         em.flush();
         em.clear();
@@ -99,7 +99,7 @@ class BuildingServiceTest {
                 .build();
 
         BuildingDto buildingDto = BuildingDto.from(building);
-        Long buildingId = buildingService.createBuilding(buildingDto, findMember);
+        Long buildingId = buildingService.createBuilding(buildingDto, findMember.getLoginId());
 
         em.flush();
         em.clear();

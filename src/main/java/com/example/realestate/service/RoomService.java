@@ -3,8 +3,9 @@ package com.example.realestate.service;
 import com.example.realestate.dto.LessorDto;
 import com.example.realestate.dto.RoomDto;
 import com.example.realestate.entity.*;
+import com.example.realestate.enums.MaxAmountRatio;
+import com.example.realestate.exception.ResourceNotFoundException;
 import com.example.realestate.repository.LessorRepository;
-import com.example.realestate.repository.PersonRepository;
 import com.example.realestate.repository.RoomRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,10 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -25,9 +23,10 @@ import java.util.Objects;
 public class RoomService {
 
     private final RoomRepository roomRepository;
-    private final PersonRepository personRepository;
+    private final PersonService personService;
     private final NotificationService notificationService;
     private final LessorRepository lessorRepository;
+    private final MemberService memberService;
 
     //빌딩의 층수와 호실정보로 룸생성
     public void createRoom(Building building) {
@@ -43,22 +42,24 @@ public class RoomService {
 
     //룸 정보 수정
     @Transactional
-    public Map<String, Object> updateRoom(Long roomId,String memberLoginId, RoomDto roomDto){
-        Room findRoom = roomRepository.findById(roomId).orElseThrow();
+    public Map<String, Object> updateRoom(Long roomId,String loginId, RoomDto roomDto){
+        Room findRoom = roomRepository.findByIdAndBuilding_Member(roomId,findMember(loginId))
+                .orElseThrow(() -> new ResourceNotFoundException("호실을 찾을 수 없습니다."));
 
         Person tenant = roomDto.getTenantId() != null
-                ? personRepository.findById(roomDto.getTenantId()).orElseThrow()
+                ? personService.findById(roomDto.getTenantId(),loginId)
                 : null;
 
         //메모내용 변경시 날짜값 입력
         insertMemoDateTime(roomDto, findRoom);
 
         //알림 생성
-        if(findRoom.getExpirationDate() != roomDto.getExpirationDate()){
+        if(findRoom.getExpirationDate() != roomDto.getExpirationDate() && roomDto.getExpirationDate() != null){
             notificationService.deleteAllByRoomId(roomId);
-            notificationService.createExpirationNotification(memberLoginId, roomId, roomDto.getExpirationDate());
+            notificationService.createExpirationNotification(loginId, roomId, roomDto.getExpirationDate());
         }
 
+        //소유자 목록 갱신
         lessorUpdate(roomDto, findRoom);
 
         Long unsubstantiatedAmount = null;
@@ -85,14 +86,26 @@ public class RoomService {
     }
 
     //빌딩에 포함된 룸 전체 불러오기
-    public List<Room> findAllRooms(Building building) {
-        return roomRepository.findAllByBuilding(building);
+    public List<RoomDto> findAllRooms(Building building) {
+        return roomRepository.findAllByBuilding(building).stream()
+                .map(RoomDto::from)
+                .sorted(
+                        Comparator.comparingInt(RoomDto::getBelongingFloor)
+                                .reversed()
+                                .thenComparingInt(
+                                        room -> Integer.parseInt(room.getNumber())
+                                )
+                )
+                .toList();
     }
 
     //룸 검색
-    public Room findById(Long id){
-        return roomRepository.findById(id).orElse(null);
+    public Room findById(Long id, String loginId){
+        return roomRepository.findByIdAndBuilding_Member(id, findMember(loginId))
+                .orElseThrow(() -> new ResourceNotFoundException("호실을 찾을 수 없습니다."));
     }
+
+
 
     //메모 변경시 날짜값 입력
     private void insertMemoDateTime(RoomDto roomDto, Room findRoom) {
@@ -166,5 +179,10 @@ public class RoomService {
                 lessorRepository.save(newLessor);
             }
         }
+    }
+
+    //회원 조회
+    private Member findMember(String loginId) {
+        return memberService.findByLoginId(loginId);
     }
 }

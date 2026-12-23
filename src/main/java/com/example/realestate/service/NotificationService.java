@@ -4,6 +4,7 @@ import com.example.realestate.dto.NotificationDto;
 import com.example.realestate.entity.Member;
 import com.example.realestate.entity.Notification;
 import com.example.realestate.entity.Room;
+import com.example.realestate.exception.ResourceNotFoundException;
 import com.example.realestate.repository.NotificationRepository;
 import com.example.realestate.repository.RoomRepository;
 import lombok.RequiredArgsConstructor;
@@ -27,8 +28,9 @@ public class NotificationService {
 
     //알림 생성
     public void createExpirationNotification(String memberLoginId, Long roomId, LocalDate expirationDate) {
-            Member member = memberService.findByLoginId(memberLoginId);
-            Room room = roomRepository.findById(roomId).orElse(null);
+            Member member = findMember(memberLoginId);
+            Room room = roomRepository.findById(roomId)
+                    .orElseThrow(() -> new ResourceNotFoundException("호실을 찾을 수 없습니다."));
 
             for(Integer month : NOTIFICATION_MONTHS) {
                 LocalDate notiDate = expirationDate.minusMonths(month);
@@ -39,11 +41,12 @@ public class NotificationService {
             }
     }
 
-    //회원이 오늘 가지고 있는 알림 반환
+    //회원이 오늘이전에 가지고 있는 알림 반환(알림되지 않은 항목)
     @Transactional
     public List<NotificationDto> findTodayNotifications(String memberLoginId) {
-        Member member = memberService.findByLoginId(memberLoginId);
-        List<Notification> notifications = notificationRepository.findAllByMemberIdAndAdvertisedFalseAndAdvertisedDate(member.getId(),LocalDate.now());
+        List<Notification> notifications = notificationRepository.findAllByMemberAndAdvertisedFalseAndAdvertisedDateLessThanEqual(
+                findMember(memberLoginId),
+                LocalDate.now());
 
         return notifications.stream()
                 .filter(notification -> !notification.isAdvertised())
@@ -58,22 +61,25 @@ public class NotificationService {
     }
 
     //알림 완료된 알림 목록 조회
-    public List<NotificationDto> findAdvertised(String memberLoginId){
-        Member member = memberService.findByLoginId(memberLoginId);
-        List<Notification> notifications = notificationRepository.findAllByMemberIdAndAdvertisedTrue(member.getId());
+    public List<NotificationDto> findAdvertised(String loginId){
+        List<Notification> notifications = notificationRepository.findAllByMemberAndAdvertisedTrue(findMember(loginId));
 
         return notifications.stream()
                 .map(NotificationDto::from)
                 .toList();
     }
 
-    //룸 연관 알림 삭제
-    public void deleteAllByRoomId(Long roomId) {
+    public void deleteAllByRoomId(Long roomId){
         notificationRepository.deleteAllByRoomId(roomId);
     }
 
     //알림 삭제
-    public void deleteById(Long id){
-        notificationRepository.deleteById(id);
+    public void deleteById(Long id, String loginId){
+        notificationRepository.deleteByIdAndMember(id,findMember(loginId));
+    }
+
+    //회원 찾기
+    private Member findMember(String memberLoginId) {
+        return memberService.findByLoginId(memberLoginId);
     }
 }

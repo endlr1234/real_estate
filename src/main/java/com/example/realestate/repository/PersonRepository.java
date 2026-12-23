@@ -1,5 +1,6 @@
 package com.example.realestate.repository;
 
+import com.example.realestate.entity.Member;
 import com.example.realestate.entity.Person;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -10,11 +11,11 @@ public interface PersonRepository extends JpaRepository<Person,Integer> {
 
     Person save(Person person);
 
-    Optional<Person> findById(Long id);
+    Optional<Person> findByIdAndMember(Long id, Member member);
 
-    List<Person> findAllByNameContaining(String name);
+    List<Person> findAllByNameContainingAndMember(String name, Member member);
 
-    List<Person> findAll();
+    List<Person> findAllByMember(Member member);
 
-    void deleteById(Long id);
+    void deleteByIdAndMember(Long id, Member member);
 }
