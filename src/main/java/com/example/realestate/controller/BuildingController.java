@@ -1,26 +1,23 @@
 package com.example.realestate.controller;
+
 import com.example.realestate.dto.BuildingDto;
 import com.example.realestate.dto.BuildingRoomDto;
 import com.example.realestate.dto.RoomDto;
 import com.example.realestate.entity.Building;
 import com.example.realestate.entity.Member;
-import com.example.realestate.entity.Room;
 import com.example.realestate.service.BuildingService;
 import com.example.realestate.service.MemberService;
 import com.example.realestate.service.RoomService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.Comparator;
 import java.util.List;
 
 @Controller
@@ -88,7 +85,10 @@ public class BuildingController {
 
     //빌딩 정보 수정 폼 호출
     @GetMapping("/{buildingId}/edit")
-    public String editBuilding(@PathVariable("buildingId") Long buildingId, Model model, @AuthenticationPrincipal UserDetails userDetails) {
+    public String editBuilding(@PathVariable("buildingId") Long buildingId,
+                               Model model,
+                               @AuthenticationPrincipal UserDetails userDetails) {
+
         BuildingDto buildingDto = BuildingDto.from(buildingService.findBuilding(buildingId, userDetails.getUsername()));
         model.addAttribute("buildingDto", buildingDto);
 

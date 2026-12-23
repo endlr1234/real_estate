@@ -1,7 +1,7 @@
 package com.example.realestate.service;
 
 import com.example.realestate.entity.Member;
-import com.example.realestate.entity.MemberStatus;
+import com.example.realestate.enums.MemberStatus;
 import com.example.realestate.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.User;

@@ -1,5 +1,7 @@
 package com.example.realestate.entity;
 
+import com.example.realestate.enums.Gender;
+import com.example.realestate.enums.Mobile;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -14,6 +16,8 @@ public class Lessor {
     private int id;
 
     private String lessorName;
+
+    @Column(unique = true)
     private String lessorPhone;
 
     @Enumerated(EnumType.STRING)

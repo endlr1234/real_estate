@@ -1,6 +1,8 @@
 package com.example.realestate.entity;
 
 import com.example.realestate.entity.file.RoomFile;
+import com.example.realestate.enums.MaxAmountRatio;
+import com.example.realestate.enums.RoomStatus;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -80,9 +82,11 @@ public class Room extends BaseEntity{
         if (tenant != null) {
             this.tenant = tenant;
         }
+
         this.status = status;
         this.text = text;
         this.advertised = advertised;
+
         if (contractDate != null) {
             this.contractDate = contractDate;
         }

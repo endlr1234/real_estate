@@ -1,4 +1,4 @@
-package com.example.realestate.entity;
+package com.example.realestate.enums;
 
 public enum MaxAmountRatio {
     RATIO_120(120), RATIO_130(130), RATIO_140(140), RATIO_150(150);

@@ -1,7 +1,7 @@
 package com.example.realestate.security;
 
 import com.example.realestate.entity.Member;
-import com.example.realestate.entity.MemberStatus;
+import com.example.realestate.enums.MemberStatus;
 import com.example.realestate.repository.MemberRepository;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

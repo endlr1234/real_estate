@@ -3,6 +3,7 @@ package com.example.realestate.service.file;
 import com.example.realestate.entity.Member;
 import com.example.realestate.entity.Room;
 import com.example.realestate.entity.file.RoomFile;
+import com.example.realestate.exception.ResourceNotFoundException;
 import com.example.realestate.repository.RoomRepository;
 import com.example.realestate.repository.file.RoomFileRepository;
 import com.example.realestate.service.MemberService;
@@ -23,7 +24,8 @@ public class RoomFileService {
 
     //파일 업로드
     public Long uploadFile(Long roomId, List<MultipartFile> files, String loginId) {
-        Room findRoom = roomRepository.findByIdAndBuilding_Member(roomId, findMember(loginId)).orElse(null);
+        Room findRoom = roomRepository.findByIdAndBuilding_Member(roomId, findMember(loginId))
+                .orElseThrow(() -> new ResourceNotFoundException("호실을 찾을 수 없습니다."));
 
         for(MultipartFile file : files) {
             String storedFileName = fileStoredService.addUuid(file.getOriginalFilename());

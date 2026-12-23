@@ -1,8 +1,8 @@
 package com.example.realestate.dto;
 
-import com.example.realestate.entity.MaxAmountRatio;
+import com.example.realestate.enums.MaxAmountRatio;
 import com.example.realestate.entity.Room;
-import com.example.realestate.entity.RoomStatus;
+import com.example.realestate.enums.RoomStatus;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

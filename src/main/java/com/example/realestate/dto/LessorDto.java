@@ -1,8 +1,8 @@
 package com.example.realestate.dto;
 
-import com.example.realestate.entity.Gender;
+import com.example.realestate.enums.Gender;
 import com.example.realestate.entity.Lessor;
-import com.example.realestate.entity.Mobile;
+import com.example.realestate.enums.Mobile;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;

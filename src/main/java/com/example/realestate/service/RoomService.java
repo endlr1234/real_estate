@@ -3,8 +3,9 @@ package com.example.realestate.service;
 import com.example.realestate.dto.LessorDto;
 import com.example.realestate.dto.RoomDto;
 import com.example.realestate.entity.*;
+import com.example.realestate.enums.MaxAmountRatio;
+import com.example.realestate.exception.ResourceNotFoundException;
 import com.example.realestate.repository.LessorRepository;
-import com.example.realestate.repository.MemberRepository;
 import com.example.realestate.repository.RoomRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,7 +43,8 @@ public class RoomService {
     //룸 정보 수정
     @Transactional
     public Map<String, Object> updateRoom(Long roomId,String loginId, RoomDto roomDto){
-        Room findRoom = roomRepository.findByIdAndBuilding_Member(roomId,findMember(loginId)).orElse(null);
+        Room findRoom = roomRepository.findByIdAndBuilding_Member(roomId,findMember(loginId))
+                .orElseThrow(() -> new ResourceNotFoundException("호실을 찾을 수 없습니다."));
 
         Person tenant = roomDto.getTenantId() != null
                 ? personService.findById(roomDto.getTenantId(),loginId)
@@ -99,7 +101,8 @@ public class RoomService {
 
     //룸 검색
     public Room findById(Long id, String loginId){
-        return roomRepository.findByIdAndBuilding_Member(id, findMember(loginId)).orElse(null);
+        return roomRepository.findByIdAndBuilding_Member(id, findMember(loginId))
+                .orElseThrow(() -> new ResourceNotFoundException("호실을 찾을 수 없습니다."));
     }
 
 

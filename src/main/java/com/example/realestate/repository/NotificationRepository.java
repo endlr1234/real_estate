@@ -11,11 +11,9 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
 
     Notification save(Notification notification);
 
-    List<Notification> findAllByMemberId(Long userId);
+    List<Notification> findAllByMemberAndAdvertisedFalseAndAdvertisedDateLessThanEqual(Member member, LocalDate advertisedDate);
 
-    List<Notification> findAllByMemberIdAndAdvertisedFalseAndAdvertisedDateLessThanEqual(Long memberId, LocalDate advertisedDate);
-
-    List<Notification> findAllByMemberIdAndAdvertisedTrue(Long memberId);
+    List<Notification> findAllByMemberAndAdvertisedTrue(Member member);
 
     void deleteAllByRoomId(Long roomId);
 

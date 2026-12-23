@@ -1,8 +1,8 @@
 package com.example.realestate.dto;
 
 import com.example.realestate.entity.Member;
-import com.example.realestate.entity.MemberRole;
-import com.example.realestate.entity.MemberStatus;
+import com.example.realestate.enums.MemberRole;
+import com.example.realestate.enums.MemberStatus;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;

@@ -17,8 +17,13 @@ public class Person extends BaseEntity{
     private Long id;
 
     private String name;//이름
+
+    @Column(unique = true)
     private String phone;//휴대폰
+
+    @Column(unique = true)
     private String idNumber;//주민번호
+
     private String memo;//특이사항
 
     @ManyToOne(fetch = FetchType.LAZY)

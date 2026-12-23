@@ -3,8 +3,9 @@ package com.example.realestate.service;
 import com.example.realestate.dto.AdminMemberDto;
 import com.example.realestate.dto.MemberDto;
 import com.example.realestate.entity.Member;
-import com.example.realestate.entity.MemberRole;
-import com.example.realestate.entity.MemberStatus;
+import com.example.realestate.enums.MemberRole;
+import com.example.realestate.enums.MemberStatus;
+import com.example.realestate.exception.ResourceNotFoundException;
 import com.example.realestate.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -47,7 +48,7 @@ public class MemberService {
     public Member findByLoginId(String loginId) {
 
         return memberRepository.findByLoginId(loginId)
-                .orElseThrow(() -> new IllegalArgumentException("회원을 찾을 수 없습니다."));
+                .orElseThrow(() -> new ResourceNotFoundException("회원을 찾을 수 없습니다."));
     }
 
     //회원이 존재하는지 확인
@@ -62,13 +63,13 @@ public class MemberService {
 
     //회원id값으로 조회
     public Member findById(Long id) {
-        return memberRepository.findById(id).orElse(null);
+        return memberRepository.findById(id).orElseThrow(()-> new ResourceNotFoundException("존재하지 않는 회원입니다."));
     }
 
     //회원 승인 거절
     @Transactional
     public void confirmMember(Long memberId, MemberStatus memberStatus) {
-        Member member = memberRepository.findById(memberId).orElse(null);
+        Member member = memberRepository.findById(memberId).orElseThrow(()-> new ResourceNotFoundException("존재하지 않는 회원입니다."));
         member.confirmMember(memberStatus);
     }
 

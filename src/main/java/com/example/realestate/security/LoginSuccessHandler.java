@@ -2,7 +2,7 @@ package com.example.realestate.security;
 
 import com.example.realestate.entity.Building;
 import com.example.realestate.entity.Member;
-import com.example.realestate.entity.MemberRole;
+import com.example.realestate.enums.MemberRole;
 import com.example.realestate.service.BuildingService;
 import com.example.realestate.service.MemberService;
 import jakarta.servlet.http.HttpServletRequest;

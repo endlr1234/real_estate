@@ -1,4 +1,4 @@
-package com.example.realestate.entity;
+package com.example.realestate.enums;
 
 public enum MemberStatus {
     PENDING,  // 승인 대기

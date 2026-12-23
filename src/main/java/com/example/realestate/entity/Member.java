@@ -1,8 +1,8 @@
 package com.example.realestate.entity;
 
-import com.example.realestate.dto.MemberDto;
+import com.example.realestate.enums.MemberRole;
+import com.example.realestate.enums.MemberStatus;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -25,7 +25,11 @@ public class Member extends BaseEntity{
 
     private String password; //비멀번호
     private String name; //가입자 이름
+
+    @Column(unique = true)
     private String email; //이메일
+
+    @Column(unique = true)
     private String phone; //핸드폰번호
 
     @Enumerated(EnumType.STRING)

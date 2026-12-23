@@ -1,7 +1,7 @@
 package com.example.realestate.controller;
 
 import com.example.realestate.dto.AdminMemberDto;
-import com.example.realestate.entity.MemberStatus;
+import com.example.realestate.enums.MemberStatus;
 import com.example.realestate.service.MemberService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;

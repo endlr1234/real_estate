@@ -2,7 +2,7 @@ package com.example.realestate.service;
 
 import com.example.realestate.dto.MemberDto;
 import com.example.realestate.entity.Member;
-import com.example.realestate.entity.MemberRole;
+import com.example.realestate.enums.MemberRole;
 import com.example.realestate.repository.MemberRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -4,6 +4,7 @@ import com.example.realestate.dto.NotificationDto;
 import com.example.realestate.entity.Member;
 import com.example.realestate.entity.Notification;
 import com.example.realestate.entity.Room;
+import com.example.realestate.exception.ResourceNotFoundException;
 import com.example.realestate.repository.NotificationRepository;
 import com.example.realestate.repository.RoomRepository;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +29,8 @@ public class NotificationService {
     //알림 생성
     public void createExpirationNotification(String memberLoginId, Long roomId, LocalDate expirationDate) {
             Member member = findMember(memberLoginId);
-            Room room = roomRepository.findById(roomId).orElse(null);
+            Room room = roomRepository.findById(roomId)
+                    .orElseThrow(() -> new ResourceNotFoundException("호실을 찾을 수 없습니다."));
 
             for(Integer month : NOTIFICATION_MONTHS) {
                 LocalDate notiDate = expirationDate.minusMonths(month);
@@ -42,8 +44,8 @@ public class NotificationService {
     //회원이 오늘이전에 가지고 있는 알림 반환(알림되지 않은 항목)
     @Transactional
     public List<NotificationDto> findTodayNotifications(String memberLoginId) {
-        List<Notification> notifications = notificationRepository.findAllByMemberIdAndAdvertisedFalseAndAdvertisedDateLessThanEqual(
-                findMember(memberLoginId).getId(),
+        List<Notification> notifications = notificationRepository.findAllByMemberAndAdvertisedFalseAndAdvertisedDateLessThanEqual(
+                findMember(memberLoginId),
                 LocalDate.now());
 
         return notifications.stream()
@@ -59,16 +61,15 @@ public class NotificationService {
     }
 
     //알림 완료된 알림 목록 조회
-    public List<NotificationDto> findAdvertised(String memberLoginId){
-        List<Notification> notifications = notificationRepository.findAllByMemberIdAndAdvertisedTrue(findMember(memberLoginId).getId());
+    public List<NotificationDto> findAdvertised(String loginId){
+        List<Notification> notifications = notificationRepository.findAllByMemberAndAdvertisedTrue(findMember(loginId));
 
         return notifications.stream()
                 .map(NotificationDto::from)
                 .toList();
     }
 
-    //룸 연관 알림 삭제
-    public void deleteAllByRoomId(Long roomId) {
+    public void deleteAllByRoomId(Long roomId){
         notificationRepository.deleteAllByRoomId(roomId);
     }
 

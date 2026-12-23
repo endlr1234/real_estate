@@ -3,6 +3,7 @@ package com.example.realestate.service;
 import com.example.realestate.dto.BuildingDto;
 import com.example.realestate.entity.Building;
 import com.example.realestate.entity.Member;
+import com.example.realestate.exception.ResourceNotFoundException;
 import com.example.realestate.repository.BuildingRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -52,7 +53,8 @@ public class BuildingService {
 
     public Building findBuilding(Long buildingId, String loginId) {
         Member member = findMember(loginId);
-        return buildingRepository.findByIdAndMember(buildingId, member).orElse(null);
+        return buildingRepository.findByIdAndMember(buildingId, member)
+                .orElseThrow(()-> new ResourceNotFoundException("존재하지 않는 건물입니다."));
     }
 
     //빌딩 목록
@@ -66,7 +68,8 @@ public class BuildingService {
     public void updateBuilding(Long id,BuildingDto buildingDto, String loginId) {
         Member member = findMember(loginId);
 
-        Building building = buildingRepository.findByIdAndMember(id, member).orElse(null);
+        Building building = buildingRepository.findByIdAndMember(id, member)
+                .orElseThrow(()-> new ResourceNotFoundException("존재하지 않는 건물입니다."));
 
         building.updateBuilding(
                 buildingDto.getName(),
@@ -84,7 +87,8 @@ public class BuildingService {
 
     //멤버가 가지고있는 첫번째 건물 가져오기
     public Building findFirstByMember(Member member) {
-        return buildingRepository.findFirstByMemberOrderByIdAsc(member).orElse(null);
+        return buildingRepository.findFirstByMemberOrderByIdAsc(member)
+                .orElseThrow(()-> new ResourceNotFoundException("존재하지 않는 건물입니다."));
     }
 
     //회원 조회

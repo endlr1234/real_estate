@@ -16,10 +16,10 @@ public class BuildingDto {
 
     private Long id;
 
-    @NotBlank
+    @NotBlank(message = "건물명을 입력해 주세요")
     private String name;
 
-    @NotBlank
+    @NotBlank(message = "동 이름을 입력해주세요")
     private String unit;
 
     @NotNull

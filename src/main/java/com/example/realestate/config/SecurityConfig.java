@@ -1,5 +1,6 @@
 package com.example.realestate.config;
 
+import com.example.realestate.security.CustomAccessDeniedHandler;
 import com.example.realestate.security.CustomLogoutHandler;
 import com.example.realestate.security.LoginFailureHandler;
 import com.example.realestate.security.LoginSuccessHandler;
@@ -16,6 +17,7 @@ public class SecurityConfig {
     private final LoginSuccessHandler loginSuccessHandler;
     private final CustomLogoutHandler customLogoutHandler;
     private final LoginFailureHandler loginFailureHandler;
+    private final CustomAccessDeniedHandler customAccessDeniedHandler;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -27,12 +29,15 @@ public class SecurityConfig {
                                 "/member/login",
                                 "/css/**",
                                 "/js/**",
-                                "/images/**"
+                                "/images/**",
+                                "/error"
                         ).permitAll()
 
                         .requestMatchers("/admin","/admin/**").hasRole("ADMIN")
 
                         .anyRequest().authenticated()
+        ).exceptionHandling(exception -> exception
+                .accessDeniedHandler(customAccessDeniedHandler)
         ).formLogin(form -> form
                 .loginPage("/member/login")
                 .loginProcessingUrl("/login")

@@ -4,7 +4,7 @@ import com.example.realestate.dto.BuildingDto;
 import com.example.realestate.dto.MemberDto;
 import com.example.realestate.entity.Building;
 import com.example.realestate.entity.Member;
-import com.example.realestate.entity.MemberRole;
+import com.example.realestate.enums.MemberRole;
 import com.example.realestate.entity.Room;
 import com.example.realestate.repository.BuildingRepository;
 import com.example.realestate.repository.RoomRepository;
