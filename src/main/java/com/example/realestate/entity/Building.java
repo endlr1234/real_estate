@@ -8,6 +8,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -31,7 +32,7 @@ public class Building extends BaseEntity{
     private Member member; //회원
 
     @OneToMany(mappedBy = "building", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private List<Room> rooms;
+    private List<Room> rooms = new ArrayList<>();
 
     @Builder
     public Building(String name, String unit, int startFloor, int endFloor, int room, String address, Member member) {
@@ -49,4 +50,5 @@ public class Building extends BaseEntity{
         this.unit = unit;
         this.address = address;
     }
+
 }

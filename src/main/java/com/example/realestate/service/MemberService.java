@@ -67,10 +67,25 @@ public class MemberService {
     }
 
     //회원 승인 거절
-    @Transactional
     public void confirmMember(Long memberId, MemberStatus memberStatus) {
         Member member = memberRepository.findById(memberId).orElseThrow(()-> new ResourceNotFoundException("존재하지 않는 회원입니다."));
         member.confirmMember(memberStatus);
+    }
+
+    //회원 수정
+    @Transactional
+    public void updateMember(MemberDto memberDto, String loginId) {
+        Member member = memberRepository.findByLoginId(loginId).orElseThrow(()-> new ResourceNotFoundException("존재하지 않는 회원입니다."));
+
+        member.updateMember(
+                memberDto.getPassword() == null || memberDto.getPassword().isEmpty()
+                        ? null
+                        : passwordEncoder.encode(memberDto.getPassword()),
+                memberDto.getName(),
+                memberDto.getEmail(),
+                memberDto.getPhone()
+        );
+
     }
 
     //회원 삭제

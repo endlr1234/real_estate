@@ -26,7 +26,7 @@ public class NotificationService {
     private final MemberService memberService;
     private final RoomRepository roomRepository;
 
-    //알림 생성
+    //계약 만료이 기준 알림 생성
     public void createExpirationNotification(String memberLoginId, Long roomId, LocalDate expirationDate) {
             Member member = findMember(memberLoginId);
             Room room = roomRepository.findById(roomId)
@@ -69,6 +69,7 @@ public class NotificationService {
                 .toList();
     }
 
+    //호실 연관 전체 알림 삭제
     public void deleteAllByRoomId(Long roomId){
         notificationRepository.deleteAllByRoomId(roomId);
     }

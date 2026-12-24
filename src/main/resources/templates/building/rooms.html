@@ -32,13 +32,21 @@
                     </h3>
                     <!-- 추가등록 버튼 -->
                     <a class="btn bg-light text-primary btn-sm border-0 px-3 py-2" th:href="@{/building/create}">
-                        등록
+                       건물 등록
                     </a>
 
                     <!-- 추가등록 버튼 -->
                     <a class="btn bg-light text-primary btn-sm border-0 px-3 py-2" th:href="@{/building/{id}/edit(id=${buildingRoom.building.id})}">
-                        수정
+                        건물 수정
                     </a>
+
+                    <form th:action="@{/member/edit}"
+                          method="get">
+                        <button type="submit"
+                                class="btn btn-outline-primary">
+                            회원 수정
+                        </button>
+                    </form>
 
                     <form th:action="@{/logout}" method="post">
                         <button type="submit"

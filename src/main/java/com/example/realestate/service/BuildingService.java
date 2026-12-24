@@ -51,6 +51,7 @@ public class BuildingService {
         log.info("건물 삭제 완료 buildingId = {}", buildingId);
     }
 
+    //건물 조회
     public Building findBuilding(Long buildingId, String loginId) {
         Member member = findMember(loginId);
         return buildingRepository.findByIdAndMember(buildingId, member)

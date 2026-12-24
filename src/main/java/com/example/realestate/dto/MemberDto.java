@@ -4,6 +4,7 @@ import com.example.realestate.entity.Member;
 import jakarta.persistence.Column;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -18,10 +19,10 @@ public class MemberDto {
     @Column(unique = true)
     private String loginId; //로그인 아이디
 
-    @NotBlank
+    @NotNull
     private String password; //비멀번호
 
-    @NotBlank
+    @NotNull
     private String passwordConfirm;//비밀번호 확인
 
     @NotBlank
@@ -40,6 +41,17 @@ public class MemberDto {
         dto.setId(member.getId());
         dto.setLoginId(member.getLoginId());
         dto.setPassword(member.getPassword());
+        dto.setName(member.getName());
+        dto.setEmail(member.getEmail());
+        dto.setPhone(member.getPhone());
+
+        return dto;
+    }
+
+    public static MemberDto editFrom(Member member) {
+        MemberDto dto = new MemberDto();
+
+        dto.setLoginId(member.getLoginId());
         dto.setName(member.getName());
         dto.setEmail(member.getEmail());
         dto.setPhone(member.getPhone());
