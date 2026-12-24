@@ -42,7 +42,7 @@ public class RoomService {
 
     //룸 정보 수정
     @Transactional
-    public Map<String, Object> updateRoom(Long roomId,String loginId, RoomDto roomDto){
+    public Map<String, Object> updateRoom(Long roomId, String loginId, RoomDto roomDto){
         Room findRoom = roomRepository.findByIdAndBuilding_Member(roomId,findMember(loginId))
                 .orElseThrow(() -> new ResourceNotFoundException("호실을 찾을 수 없습니다."));
 
@@ -104,8 +104,6 @@ public class RoomService {
         return roomRepository.findByIdAndBuilding_Member(id, findMember(loginId))
                 .orElseThrow(() -> new ResourceNotFoundException("호실을 찾을 수 없습니다."));
     }
-
-
 
     //메모 변경시 날짜값 입력
     private void insertMemoDateTime(RoomDto roomDto, Room findRoom) {

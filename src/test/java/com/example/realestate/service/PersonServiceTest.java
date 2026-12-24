@@ -4,8 +4,9 @@ import com.example.realestate.dto.MemberDto;
 import com.example.realestate.dto.PersonDto;
 import com.example.realestate.entity.Member;
 import com.example.realestate.entity.Person;
-import com.example.realestate.repository.PersonRepository;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -26,7 +27,7 @@ class PersonServiceTest {
     private MemberService memberService;
 
     @Autowired
-    private PersonRepository personRepository;
+    private EntityManager em;
 
     private static final String LOGIN_ID = "spring";
 
@@ -37,7 +38,7 @@ class PersonServiceTest {
                 .password("abc123")
                 .name("hello")
                 .email("hello@naver.com")
-                .phone("010-1234-5678")
+                .phone("010-3456-7890")
                 .build();
 
         MemberDto memberDto = MemberDto.from(member);
@@ -46,18 +47,22 @@ class PersonServiceTest {
     }
 
     @Test
-    void 고객_등록() {
+    @DisplayName("고객 등록")
+    void createPerson() {
         //given
         Person person = Person.builder()
                 .name("고객1")
-                .phone("010-1234-1234")
-                .idNumber("123456-1234567")
+                .phone("010-1094-1234")
+                .idNumber("123456-1289567")
                 .build();
 
         PersonDto personDto = PersonDto.from(person);
 
         //when
         Long personId = personService.createPerson(personDto, LOGIN_ID);
+
+        em.flush();
+        em.clear();
 
         //then
         Person findPerson = personService.findById(personId,LOGIN_ID);
@@ -65,36 +70,40 @@ class PersonServiceTest {
     }
 
     @Test
-    void 전체_조회(){
+    @DisplayName("회원이 관리하는 전체 고객 조회")
+    void findAllByLoginId() {
         //given
         Person person = Person.builder()
                 .name("고객1")
-                .phone("010-1234-1234")
-                .idNumber("123456-1234567")
+                .phone("010-1874-1234")
+                .idNumber("128956-4444567")
                 .build();
 
         PersonDto personDto = PersonDto.from(person);
 
         Person person2 = Person.builder()
                 .name("고객2")
-                .phone("010-1234-1234")
-                .idNumber("123456-1234567")
+                .phone("010-4321-1234")
+                .idNumber("123456-3654321")
                 .build();
 
-        PersonDto personDto2 = PersonDto.from(person);
+        PersonDto personDto2 = PersonDto.from(person2);
 
         Person person3 = Person.builder()
                 .name("고객3")
-                .phone("010-1234-1234")
-                .idNumber("123456-1234567")
+                .phone("010-1234-7890")
+                .idNumber("654321-1239767")
                 .build();
 
-        PersonDto personDto3 = PersonDto.from(person);
+        PersonDto personDto3 = PersonDto.from(person3);
 
         //when
         Long personId = personService.createPerson(personDto, LOGIN_ID);
         Long personId2 = personService.createPerson(personDto2, LOGIN_ID);
         Long personId3 = personService.createPerson(personDto3, LOGIN_ID);
+
+        em.flush();
+        em.clear();
 
         //then
         List<PersonDto> findPersons = personService.findAllByLoginId(LOGIN_ID);
@@ -102,18 +111,22 @@ class PersonServiceTest {
     }
 
     @Test
-    void 삭제(){
+    @DisplayName("고객 삭제")
+    void deletePerson() {
         //given
         Person person = Person.builder()
                 .name("고객1")
-                .phone("010-1234-1234")
-                .idNumber("123456-1234567")
+                .phone("010-1904-1234")
+                .idNumber("123906-1234567")
                 .build();
 
         PersonDto personDto = PersonDto.from(person);
+        Long personId = personService.createPerson(personDto, LOGIN_ID);
+
+        em.flush();
+        em.clear();
 
         //when
-        Long personId = personService.createPerson(personDto, LOGIN_ID);
         personService.delete(personId,LOGIN_ID);
 
         //then
@@ -122,7 +135,8 @@ class PersonServiceTest {
     }
 
     @Test
-    void 수정(){
+    @DisplayName("고객 정보 수정")
+    void editPerson() {
         //given
         Person person = Person.builder()
                 .name("고객1")
@@ -132,13 +146,21 @@ class PersonServiceTest {
 
         PersonDto personDto = PersonDto.from(person);
 
-        //when
         Long personId = personService.createPerson(personDto, "spring");
-        Person updatePerson = personService.findById(person.getId(),LOGIN_ID);
+
+        em.flush();
+        em.clear();
+
+        //when
+        Person updatePerson = personService.findById(personId,LOGIN_ID);
         updatePerson.update("고객2", "010-4321-4321",null,null);
 
-        //then
+        em.flush();
+        em.clear();
+
         Person findPerson = personService.findById(personId,LOGIN_ID);
+
+        //then
         assertThat(findPerson.getId()).isEqualTo(personId);
         assertThat(findPerson.getName()).isEqualTo("고객2");
         assertThat(findPerson.getPhone()).isEqualTo("010-4321-4321");
@@ -147,36 +169,40 @@ class PersonServiceTest {
     }
 
     @Test
-    void 검색(){
+    @DisplayName("고객 이름 검색")
+    void findByAllByNameContaining() {
         //given
         Person person = Person.builder()
                 .name("고객1")
-                .phone("010-1234-1234")
-                .idNumber("123456-1234567")
+                .phone("010-2345-1234")
+                .idNumber("154326-3334567")
                 .build();
 
         PersonDto personDto = PersonDto.from(person);
 
         Person person2 = Person.builder()
                 .name("고객2")
-                .phone("010-1234-1234")
-                .idNumber("123456-1234567")
+                .phone("010-3456-1234")
+                .idNumber("123456-7234561")
                 .build();
 
-        PersonDto personDto2 = PersonDto.from(person);
+        PersonDto personDto2 = PersonDto.from(person2);
 
         Person person3 = Person.builder()
                 .name("고객3")
-                .phone("010-1234-1234")
-                .idNumber("123456-1234567")
+                .phone("010-4567-7890")
+                .idNumber("654321-1234567")
                 .build();
 
-        PersonDto personDto3 = PersonDto.from(person);
+        PersonDto personDto3 = PersonDto.from(person3);
 
         //when
         Long personId = personService.createPerson(personDto, "spring");
         Long personId2 = personService.createPerson(personDto2, "spring");
         Long personId3 = personService.createPerson(personDto3, "spring");
+
+        em.flush();
+        em.clear();
 
         //then
         assertThat(personService.findAllByNameContaining("고",LOGIN_ID).size()).isEqualTo(3);

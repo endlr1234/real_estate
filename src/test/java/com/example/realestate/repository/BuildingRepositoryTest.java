@@ -1,12 +1,9 @@
 package com.example.realestate.repository;
 
-import com.example.realestate.dto.MemberDto;
 import com.example.realestate.entity.Building;
 import com.example.realestate.entity.Member;
 import com.example.realestate.enums.MemberRole;
 import com.example.realestate.enums.MemberStatus;
-import com.example.realestate.exception.ResourceNotFoundException;
-import com.example.realestate.service.MemberService;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -17,7 +14,6 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 
 @DataJpaTest

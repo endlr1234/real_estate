@@ -55,6 +55,17 @@ public class Member extends BaseEntity{
         this.memberStatus = memberStatus;
     }
 
+    //회원 수정
+    public void updateMember(String password, String name, String email, String phone){
+        if(password != null && !password.isEmpty()){
+            this.password = password;
+        }
+        this.name = name;
+        this.email = email;
+        this.phone = phone;
+    }
+
+    //비밀번호 인코딩
     public void encodePassword(String password) {
         this.password = password;
     }

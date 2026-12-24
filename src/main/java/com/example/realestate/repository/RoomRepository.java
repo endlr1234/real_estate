@@ -14,4 +14,5 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
     Optional<Room> findByIdAndBuilding_Member(Long id, Member member);
 
     List<Room> findAllByBuilding(Building building);
+
 }

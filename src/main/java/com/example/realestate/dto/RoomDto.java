@@ -35,7 +35,6 @@ public class RoomDto {
     private Long unsubstantiatedAmount;//실채무
     private MaxAmountRatio maxAmountRatio;//채권최고액 배율
 
-
     List<LessorDto> lessors;//소유주 목록
 
     public static RoomDto from(Room room) {

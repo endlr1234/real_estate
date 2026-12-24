@@ -49,13 +49,13 @@ public class Room extends BaseEntity{
     private Person tenant; //세입자
 
     @OneToMany(mappedBy = "room",cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private List<Lessor> lessors =  new ArrayList<>();// 소유주
+    private List<Lessor> lessors = new ArrayList<>();// 소유주
 
     @OneToMany(mappedBy = "room", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private List<Notification> notifications =  new ArrayList<>();//알림
+    private List<Notification> notifications = new ArrayList<>();//알림
 
     @OneToMany(mappedBy = "room", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    private List<RoomFile> roomFiles =  new ArrayList<>();
+    private List<RoomFile> roomFiles = new ArrayList<>();
 
     @Builder
     public Room(String number, Person tenant, Building building) {
@@ -64,6 +64,7 @@ public class Room extends BaseEntity{
         this.building = building;
     }
 
+    //건물 생성 호실 추가
     public Room(String number,int belongingFloor, Building building) {
         this.number = number;
         this.belongingFloor = belongingFloor;
@@ -107,4 +108,5 @@ public class Room extends BaseEntity{
             this.maxAmountRatio = maxAmountRatio;
         }
     }
+
 }
