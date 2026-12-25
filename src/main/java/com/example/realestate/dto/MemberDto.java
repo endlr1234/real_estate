@@ -2,9 +2,7 @@ package com.example.realestate.dto;
 
 import com.example.realestate.entity.Member;
 import jakarta.persistence.Column;
-import jakarta.validation.constraints.AssertTrue;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -19,20 +17,25 @@ public class MemberDto {
     @Column(unique = true)
     private String loginId; //로그인 아이디
 
-    @NotNull
+    @NotBlank
     private String password; //비멀번호
 
-    @NotNull
+    @NotBlank
     private String passwordConfirm;//비밀번호 확인
 
     @NotBlank
     private String name; //가입자 이름
 
+    @Email
     @Column(unique = true)
     private String email; //이메일
 
     @NotBlank
     @Column(unique = true)
+    @Pattern(
+            regexp = "^$|^01[016789]-?\\d{3,4}-?\\d{4}$",
+            message = "올바른 전화번호 형식으로 입력해주세요."
+    )
     private String phone; //핸드폰번호
 
     public static MemberDto from(Member member) {
