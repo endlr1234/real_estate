@@ -61,6 +61,7 @@ public class RoomFileController {
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, contentDisposition).body(urlResource);
     }
 
+    //파일 삭제
     @DeleteMapping("/{roomId}/files")
     public ResponseEntity<Void> deleteFile(@PathVariable("roomId") Long roomId,
                                            @RequestBody RoomFileDeleteDto roomFileDeleteDto,
